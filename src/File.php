@@ -1,8 +1,8 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
-namespace AdventOfCode;
+namespace Gklvns\AdventOfCode;
 
 final class File
 {
@@ -19,8 +19,16 @@ final class File
         return file($file, $flags);
     }
 
+    /**
+     * Absolute path of a data file, independent of the current working directory.
+     */
     public static function path(int $year, int $day, string $file): string
     {
-        return sprintf('data/%d/%d/%s', $year, $day, $file);
+        return sprintf('%s/data/%d/%d/%s', self::root(), $year, $day, $file);
+    }
+
+    public static function root(): string
+    {
+        return dirname(__DIR__);
     }
 }

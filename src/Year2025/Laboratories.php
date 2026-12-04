@@ -1,9 +1,9 @@
 <?php
 
-namespace AdventOfCode\Year2025;
+namespace Gklvns\AdventOfCode\Year2025;
 
-use AdventOfCode\File;
-use AdventOfCode\Task;
+use Gklvns\AdventOfCode\File;
+use Gklvns\AdventOfCode\Task;
 
 final class Laboratories extends Task
 {

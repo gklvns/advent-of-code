@@ -1,13 +1,13 @@
 <?php
 
-namespace AdventOfCode\Year2025;
+namespace Gklvns\AdventOfCode\Year2025;
 
-use AdventOfCode\File;
-use AdventOfCode\Task;
+use Gklvns\AdventOfCode\File;
+use Gklvns\AdventOfCode\Task;
 
 final class Cafeteria extends Task
 {
-    private static array $ranges = [];
+    private static array $ranges      = [];
     private static array $ingredients = [];
 
     public static function run(string $file): void

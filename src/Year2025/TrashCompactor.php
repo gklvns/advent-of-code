@@ -1,9 +1,9 @@
 <?php
 
-namespace AdventOfCode\Year2025;
+namespace Gklvns\AdventOfCode\Year2025;
 
-use AdventOfCode\File;
-use AdventOfCode\Task;
+use Gklvns\AdventOfCode\File;
+use Gklvns\AdventOfCode\Task;
 
 final class TrashCompactor extends Task
 {
@@ -27,13 +27,14 @@ final class TrashCompactor extends Task
         $total     = 0;
         $equations = self::transpose(
             array_map(
-                static fn (string $line) => $line
+                static fn (string $line)
+                    => $line
                         |> trim(...)
                         |> (static fn (string $line) => preg_replace('/\s+/', ' ', $line))
                         |> (static fn (string $line) => explode(' ', $line))
                         |> (static fn (array $numbers) => array_map('trim', $numbers)),
-                self::$input
-            )
+                self::$input,
+            ),
         );
 
         foreach ($equations as $numbers) {
@@ -87,10 +88,11 @@ final class TrashCompactor extends Task
             $operator = array_pop($group[0]);
 
             $numbers = array_map(
-                static fn (array $numbers) => $numbers
+                static fn (array $numbers)
+                    => $numbers
                         |> (static fn (array $numbers) => implode('', $numbers))
                         |> intval(...),
-                $group
+                $group,
             );
 
             switch ($operator) {

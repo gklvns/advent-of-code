@@ -1,12 +1,12 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
-namespace AdventOfCode\Year2025;
+namespace Gklvns\AdventOfCode\Year2025;
 
-use AdventOfCode\File;
-use AdventOfCode\Math;
-use AdventOfCode\Task;
+use Gklvns\AdventOfCode\File;
+use Gklvns\AdventOfCode\Math;
+use Gklvns\AdventOfCode\Task;
 
 final class SecretEntrance extends Task
 {
@@ -18,10 +18,11 @@ final class SecretEntrance extends Task
     public static function run(string $file): void
     {
         self::$input = array_map(
-            static fn (string $line) => $line
+            static fn (string $line)
+                => $line
                     |> (static fn (string $line) => str_replace(['L', 'R'], ['-', ''], $line))
                     |> intval(...),
-            File::lines($file)
+            File::lines($file),
         );
 
         self::countRotationsLeadingToZero();
