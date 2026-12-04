@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace Gklvns\AdventOfCode\Year2025;
 
@@ -14,10 +14,7 @@ final class MovieTheater extends Task
     public static function run(string $file): void
     {
         self::$tiles = array_map(
-            static fn (string $line)
-                => $line
-                    |> (static fn (string $line) => explode(',', $line))
-                    |> (static fn (array $coordinates) => array_map('intval', $coordinates)),
+            static fn (string $line) => array_map(intval(...), explode(',', $line)),
             File::lines($file),
         );
 
@@ -34,14 +31,13 @@ final class MovieTheater extends Task
     {
         $area = 0;
 
-        foreach (self::$tiles as $tile) {
-            $candidates = array_filter(
-                self::$tiles,
-                static fn (array $candidate) => $candidate[0] !== $tile[0] && $candidate[1] !== $tile[1],
-            );
+        foreach (self::$tiles as [$x, $y]) {
+            foreach (self::$tiles as [$candidateX, $candidateY]) {
+                if ($candidateX === $x || $candidateY === $y) {
+                    continue;
+                }
 
-            foreach ($candidates as $candidate) {
-                $area = max($area, abs($candidate[0] - $tile[0] + 1) * abs($candidate[1] - $tile[1] + 1));
+                $area = max($area, abs($candidateX - $x + 1) * abs($candidateY - $y + 1));
             }
         }
 
@@ -50,91 +46,71 @@ final class MovieTheater extends Task
 
     private static function findLargestValidRectangle(): void
     {
-        $area = 0;
         $count = count(self::$tiles);
 
-        $lines = [];
+        $edges = [];
         for ($i = 0; $i < $count; $i++) {
             $j = ($i + 1) % $count;
 
             $direction = self::$tiles[$i][0] === self::$tiles[$j][0] ? 0 : 1;
+            $other     = 1 - $direction;
 
-            $lines[] = [$i, $j, $direction, self::$tiles[$i], self::$tiles[$j]];
+            $edges[] = [
+                $direction,
+                self::$tiles[$i][$direction],
+                min(self::$tiles[$i][$other], self::$tiles[$j][$other]),
+                max(self::$tiles[$i][$other], self::$tiles[$j][$other]),
+            ];
         }
 
+        $areas = $first = $second = [];
         for ($i = 0; $i < $count - 1; $i++) {
-            $id = $lines[$i][2];
-            $iv = self::$tiles[$lines[$i][0]][$id];
+            [$ix, $iy] = self::$tiles[$i];
 
             for ($j = $i + 1; $j < $count; $j++) {
-                $jd = $lines[$j][2];
-                $jv = self::$tiles[$lines[$j][0]][$jd];
-
-                if ($id != $jd) {
-                    continue;
-                }
-
-                if (abs($iv - $jv) > 1) {
-                    continue;
-                }
-
-                $nd = $id ? 0 : 1;
-
-                $ir0 = self::$tiles[$lines[$i][0]][$nd];
-                $ir1 = self::$tiles[$lines[$i][1]][$nd];
-                $ir  = [min($ir0, $ir1), max($ir0, $ir1)];
-
-                $jr0 = self::$tiles[$lines[$j][0]][$nd];
-                $jr1 = self::$tiles[$lines[$j][1]][$nd];
-                $jr  = [min($jr0, $jr1), max($jr0, $jr1)];
-
-                if ($ir[0] <= $jr[1] && $ir[1] >= $jr[0]) {
-                    break 2;
-                }
-            }
-        }
-
-        $pairs = [];
-        for ($i = 0; $i < $count - 1; $i++) {
-            for ($j = $i + 1; $j < $count; $j++) {
-                [$ix, $iy] = self::$tiles[$i];
                 [$jx, $jy] = self::$tiles[$j];
 
-                $pairs[] = [$i, $j, (abs($ix - $jx) + 1) * (abs($iy - $jy) + 1), self::$tiles[$i], self::$tiles[$j]];
+                $areas[]  = (abs($ix - $jx) + 1) * (abs($iy - $jy) + 1);
+                $first[]  = $i;
+                $second[] = $j;
             }
         }
 
-        usort($pairs, fn ($a, $b) => $b[2] <=> $a[2]);
+        array_multisort($areas, SORT_DESC, $first, $second);
 
-        foreach ($pairs as $pair) {
-            [$ix, $iy] = self::$tiles[$pair[0]];
-            [$jx, $jy] = self::$tiles[$pair[1]];
+        $verticals = $horizontals = [];
+        foreach ($edges as [$direction, $position, $from, $to]) {
+            if ($direction === 0) {
+                $verticals[] = [$position, $from, $to];
+            } else {
+                $horizontals[] = [$position, $from, $to];
+            }
+        }
 
-            $r = [
-                [min($ix, $jx), max($ix, $jx)],
-                [min($iy, $jy), max($iy, $jy)],
-            ];
+        $area = 0;
 
-            foreach ($lines as $line) {
-                $direction = $line[2];
-                $nd        = $direction ? 0 : 1;
+        foreach ($areas as $pair => $pairArea) {
+            [$ix, $iy] = self::$tiles[$first[$pair]];
+            [$jx, $jy] = self::$tiles[$second[$pair]];
 
-                $dv = self::$tiles[$line[0]][$direction];
-                if ($dv <= $r[$direction][0] || $dv >= $r[$direction][1]) {
-                    continue;
+            $minX = min($ix, $jx);
+            $maxX = max($ix, $jx);
+            $minY = min($iy, $jy);
+            $maxY = max($iy, $jy);
+
+            foreach ($verticals as [$x, $from, $to]) {
+                if ($x > $minX && $x < $maxX && $from < $maxY && $to > $minY) {
+                    continue 2;
                 }
-
-                $ndr0 = self::$tiles[$line[0]][$nd];
-                $ndr1 = self::$tiles[$line[1]][$nd];
-                $ndr  = [min($ndr0, $ndr1), max($ndr0, $ndr1)];
-                if ($ndr[0] >= $r[$nd][1] || $ndr[1] <= $r[$nd][0]) {
-                    continue;
-                }
-
-                continue 2;
             }
 
-            $area = $pair[2];
+            foreach ($horizontals as [$y, $from, $to]) {
+                if ($y > $minY && $y < $maxY && $from < $maxX && $to > $minX) {
+                    continue 2;
+                }
+            }
+
+            $area = $pairArea;
             break;
         }
 
