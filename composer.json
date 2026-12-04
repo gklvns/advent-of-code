@@ -1,5 +1,6 @@
 {
     "name": "gklvns/advent-of-code",
+    "type": "library",
     "description": "My Advent of Code submissions.",
     "minimum-stability": "stable",
     "license": "proprietary",
@@ -10,12 +11,12 @@
         }
     ],
     "require": {
-        "php": "^8.5"
+        "php": "^8.5",
+        "symfony/console": "^8.2"
     },
     "autoload": {
         "psr-4": {
-            "AdventOfCode\\": "src/",
-            "AdventOfCode\\Year2025\\": "2025/"
+            "Gklvns\\AdventOfCode\\": "src/"
         }
     }
 }

@@ -1,9 +1,9 @@
 <?php
 
-namespace AdventOfCode\Year2025;
+namespace Gklvns\AdventOfCode\Year2025;
 
-use AdventOfCode\File;
-use AdventOfCode\Task;
+use Gklvns\AdventOfCode\File;
+use Gklvns\AdventOfCode\Task;
 
 final class Factory extends Task
 {
@@ -17,29 +17,32 @@ final class Factory extends Task
                     preg_match_all(
                         '/^\[(?<diagram>[.#]+)]\s(?<schematics>.*?)\s\{(?<joltage>[0-9,]+)}$/',
                         $line,
-                        $matches
+                        $matches,
                     );
 
                     return [
-                        'diagram' => reset($matches['diagram'])
+                        'diagram'    => reset($matches['diagram'])
                                 |> (static fn (string $diagram) => str_replace(['.', '#'], ['0', '1'], $diagram))
                                 |> str_split(...)
                                 |> (static fn (array $indicators) => array_filter($indicators))
                                 |> (static fn (array $indicators) => array_map('intval', $indicators)),
                         'schematics' => reset($matches['schematics'])
-                                |> (static fn (string $schematics) => explode(
+                                |> (static fn (string $schematics)
+                                    => explode(
                                     ') (',
-                                    trim($schematics, '()')
+                                    trim($schematics, '()'),
                                 ))
-                                |> (static fn (array $schematics) => array_map(
+                                |> (static fn (array $schematics)
+                                    => array_map(
                                     static fn (string $buttons) => explode(',', $buttons),
-                                    $schematics
+                                    $schematics,
                                 ))
-                                |> (static fn (array $buttons) => array_map(
+                                |> (static fn (array $buttons)
+                                    => array_map(
                                     static fn (array $buttons) => array_map('intval', $buttons),
-                                    $buttons
+                                    $buttons,
                                 )),
-                        'joltage' => reset($matches['joltage'])
+                        'joltage'    => reset($matches['joltage'])
                                 |> (static fn (string $joltage) => explode(',', $joltage))
                                 |> (static fn (array $joltage) => array_map('intval', $joltage)),
                     ];
@@ -152,7 +155,7 @@ final class Factory extends Task
             &$combinator,
             &$results,
             $n,
-            $r
+            $r,
         ): void {
             if (count($combination) === $r) {
                 $results[] = $combination;
@@ -281,7 +284,7 @@ final class Factory extends Task
         array $dependent,
         int $vars,
         ?int &$best,
-        array $bounds
+        array $bounds,
     ): void {
         if ($idx >= count($free)) {
             $current = 0;
