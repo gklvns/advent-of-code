@@ -3,7 +3,7 @@
     "type": "library",
     "description": "My Advent of Code submissions.",
     "minimum-stability": "stable",
-    "license": "proprietary",
+    "license": "GPL-3.0-or-later",
     "authors": [
         {
             "name": "Georgijs Kļaviņš",
