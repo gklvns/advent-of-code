@@ -270,46 +270,66 @@ final class Factory extends Task
             }
         }
 
+        $residuals    = [];
+        $coefficients = [];
+        $limits       = [];
+
+        foreach ($dependent as $variable => $rowIndex) {
+            $residuals[]    = $matrix[$rowIndex][$vars];
+            $coefficients[] = array_map(static fn (int $column) => $matrix[$rowIndex][$column], $free);
+            $limits[]       = $bounds[$variable];
+        }
+
+        $reach = [];
+        for ($idx = count($free); $idx >= 0; $idx--) {
+            foreach ($coefficients as $r => $row) {
+                $low  = $reach[$idx + 1][$r][0] ?? 0;
+                $high = $reach[$idx + 1][$r][1] ?? 0;
+
+                if ($idx < count($free)) {
+                    $extreme = $row[$idx] * $bounds[$free[$idx]];
+                    $low    += min(0, $extreme);
+                    $high   += max(0, $extreme);
+                }
+
+                $reach[$idx][$r] = [$low, $high];
+            }
+        }
+
         $best = null;
-        self::search($free, 0, [], $matrix, $dependent, $vars, $best, $bounds);
+        self::search($free, $coefficients, $limits, $bounds, $reach, 0, 0, $residuals, $best);
 
         return $best;
     }
 
     private static function search(
         array $free,
-        int $idx,
-        array $values,
-        array $matrix,
-        array $dependent,
-        int $vars,
-        ?int &$best,
+        array $coefficients,
+        array $limits,
         array $bounds,
+        array $reach,
+        int $idx,
+        int $sum,
+        array $residuals,
+        ?int &$best,
     ): void {
-        if ($idx >= count($free)) {
-            $current = 0;
-            foreach ($values as $val) {
-                $current += $val;
+        foreach ($residuals as $r => $val) {
+            if ($reach[$idx][$r][1] < $val - $limits[$r] - 1e-4 || $reach[$idx][$r][0] > $val + 1e-4) {
+                return;
             }
+        }
 
-            foreach ($dependent as $r => $ridx) {
-                $val = $matrix[$ridx][$vars];
+        if ($idx >= count($free)) {
+            $current = $sum;
 
-                foreach ($free as $f => $fidx) {
-                    $val -= $matrix[$ridx][$fidx] * $values[$f];
-                }
-
-                if ($val < -1e-4) {
+            foreach ($residuals as $r => $val) {
+                if ($val < -1e-4 || abs($val - round($val)) > 1e-4) {
                     return;
                 }
 
-                if (abs($val - round($val)) > 1e-4) {
-                    return;
-                }
+                $intVal = intval(round($val));
 
-                $intVal = round($val) |> intval(...);
-
-                if ($intVal > $bounds[$r]) {
+                if ($intVal > $limits[$r]) {
                     return;
                 }
 
@@ -323,15 +343,22 @@ final class Factory extends Task
             return;
         }
 
-        $fVarIdx = $free[$idx];
-
-        $limit = $bounds[$fVarIdx];
+        $limit = $bounds[$free[$idx]];
 
         for ($v = 0; $v <= $limit; $v++) {
-            $next   = $values;
-            $next[] = $v;
+            if ($best !== null && $sum + $v >= $best) {
+                break;
+            }
 
-            self::search($free, $idx + 1, $next, $matrix, $dependent, $vars, $best, $bounds);
+            $next = $residuals;
+
+            if ($v > 0) {
+                foreach ($next as $r => $val) {
+                    $next[$r] = $val - $coefficients[$r][$idx] * $v;
+                }
+            }
+
+            self::search($free, $coefficients, $limits, $bounds, $reach, $idx + 1, $sum + $v, $next, $best);
         }
     }
 }

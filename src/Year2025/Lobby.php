@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace Gklvns\AdventOfCode\Year2025;
 
@@ -9,7 +9,8 @@ use Gklvns\AdventOfCode\Task;
 
 final class Lobby extends Task
 {
-    private const int LENGTH = 12;
+    private const int SHORT_LENGTH = 2;
+    private const int LONG_LENGTH = 12;
 
     private static array $input = [];
 
@@ -17,8 +18,8 @@ final class Lobby extends Task
     {
         self::$input = File::lines($file);
 
-        self::countMaximumJoltageWihtTwoBatteries();
-        self::countMaximumJoltageWihtTwelveBatteries();
+        self::countMaximumJoltage(self::SHORT_LENGTH);
+        self::countMaximumJoltage(self::LONG_LENGTH);
     }
 
     public static function day(): int
@@ -26,60 +27,36 @@ final class Lobby extends Task
         return 3;
     }
 
-    private static function countMaximumJoltageWihtTwoBatteries(): void
+    private static function countMaximumJoltage(int $length): void
     {
-        $max = [];
+        $count = 0;
 
-        foreach (self::$input as $i => $bank) {
-            $length = strlen($bank);
-
-            for ($j = 0; $j < $length; $j++) {
-                for ($k = $j + 1; $k < $length; $k++) {
-                    $max[$i] = max($max[$i] ?? 0, intval($bank[$j] . $bank[$k]));
-                }
-            }
+        foreach (self::$input as $bank) {
+            $count += self::maximumJoltage($bank, $length);
         }
-
-        $count = array_sum($max);
 
         self::result($count);
     }
 
-    private static function countMaximumJoltageWihtTwelveBatteries(): void
+    private static function maximumJoltage(string $bank, int $length): int
     {
-        $max = [];
+        $skip = strlen($bank) - $length;
 
-        foreach (self::$input as $bank) {
-            $k = strlen($bank) - self::LENGTH;
-
-            if ($k < 0) {
-                $max[] = str_pad($bank, self::LENGTH, '0');
-                break;
-            }
-
-            $stack = [];
-
-            foreach (str_split($bank) as $battery) {
-                $battery = intval($battery);
-
-                while ($k > 0 && !empty($stack) && end($stack) < $battery) {
-                    array_pop($stack);
-                    $k--;
-                }
-
-                $stack[] = $battery;
-            }
-
-            while ($k > 0) {
-                array_pop($stack);
-                $k--;
-            }
-
-            $max[] = implode('', array_slice($stack, 0, self::LENGTH));
+        if ($skip < 0) {
+            return intval(str_pad($bank, $length, '0'));
         }
 
-        $count = array_sum($max);
+        $stack = [];
 
-        self::result($count);
+        foreach (str_split($bank) as $battery) {
+            while ($skip > 0 && $stack !== [] && end($stack) < $battery) {
+                array_pop($stack);
+                $skip--;
+            }
+
+            $stack[] = $battery;
+        }
+
+        return intval(implode('', array_slice($stack, 0, $length)));
     }
 }
