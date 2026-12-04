@@ -1,0 +1,141 @@
+# Advent of Code
+
+My [Advent of Code](https://adventofcode.com) solutions, run through a single [Symfony Console](https://symfony.com/doc/current/components/console.html) command.
+
+## Requirements
+
+- PHP 8.5+
+- [Composer](https://getcomposer.org)
+
+```shell
+composer install
+```
+
+## Usage
+
+```shell
+php bin/console <year> [<day> [<part>]] [--example]
+```
+
+| Argument / option | Description                                                              |
+|-------------------|--------------------------------------------------------------------------|
+| `year`            | Year to run, e.g. `2025`.                                                |
+| `day`             | Optional. Day to run (1-25). All available days of the year when omitted. |
+| `part`            | Optional. `1` or `2`. Both parts when omitted. Requires `day`.           |
+| `-e`, `--example` | Use `example.txt` instead of `input.txt`.                                |
+| `-v`              | Also print how long each day took.                                       |
+
+Examples:
+
+```shell
+php bin/console 2025            # every available day of 2025, on input.txt
+php bin/console 2025 5          # day 5, both parts
+php bin/console 2025 5 2        # day 5, part 2 only
+php bin/console 2025 -e         # every day of 2025, on example.txt
+php bin/console 2026 3 1 -e -v  # day 3, part 1, on the example, with timing
+php bin/console --help
+```
+
+Output is one line per part, in the form `Day 05 (Part 2): 348115621205535`. Warnings and timing go to stderr, so the
+results can be piped safely. The exit code is non-zero when a day fails or a data file is missing.
+
+A solution always computes both of its parts in one go, so choosing a part only filters what is printed.
+
+## Data
+
+Puzzle data is read from `data/<year>/<day>/`:
+
+```
+data/2025/5/input.txt
+data/2025/5/example.txt
+```
+
+Each day can have its own data, nothing needs to be configured. If a part needs a different file (typically an example
+that only fits one part), add `input<part>.txt` or `example<part>.txt`, for instance `data/2025/11/example2.txt`. That
+file is then used for that part, and `input.txt` / `example.txt` for the other.
+
+## Adding a solution
+
+Solutions are discovered automatically, there is no registry to update. Create `src/Year<year>/<ClassName>.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Gklvns\AdventOfCode\Year2026;
+
+use Gklvns\AdventOfCode\File;
+use Gklvns\AdventOfCode\Task;
+
+final class DustyShed extends Task
+{
+    public static function run(string $file): void
+    {
+        $lines = File::lines($file);
+
+        self::result('answer to part 1');
+        self::result('answer to part 2');
+    }
+
+    public static function day(): int
+    {
+        return 1;
+    }
+}
+```
+
+Call `self::result()` once per part, in order. A year with only one part simply reports once.
+
+## Solutions
+
+The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns\AdventOfCode\Year<year>` is
+`src/Year<year>/`.
+
+<details>
+<summary><strong>2026</strong> (4 days)</summary>
+
+| Day | Class | Parts |
+|----:|-------|-------|
+| 1 | `Gklvns\AdventOfCode\Year2026\DustyShed` | 1, 2 |
+| 2 | `Gklvns\AdventOfCode\Year2026\FulminatingFarmland` | 1, 2 |
+| 3 | `Gklvns\AdventOfCode\Year2026\FoggyForest` | 1, 2 |
+| 4 | `Gklvns\AdventOfCode\Year2026\PerilousPier` | 1, 2 |
+
+</details>
+
+<details>
+<summary><strong>2025</strong> (12 days)</summary>
+
+| Day | Class | Parts |
+|----:|-------|-------|
+| 1 | `Gklvns\AdventOfCode\Year2025\SecretEntrance` | 1, 2 |
+| 2 | `Gklvns\AdventOfCode\Year2025\GiftShop` | 1, 2 |
+| 3 | `Gklvns\AdventOfCode\Year2025\Lobby` | 1, 2 |
+| 4 | `Gklvns\AdventOfCode\Year2025\PrintingDepartment` | 1, 2 |
+| 5 | `Gklvns\AdventOfCode\Year2025\Cafeteria` | 1, 2 |
+| 6 | `Gklvns\AdventOfCode\Year2025\TrashCompactor` | 1, 2 |
+| 7 | `Gklvns\AdventOfCode\Year2025\Laboratories` | 1, 2 |
+| 8 | `Gklvns\AdventOfCode\Year2025\Playground` | 1, 2 |
+| 9 | `Gklvns\AdventOfCode\Year2025\MovieTheater` | 1, 2 |
+| 10 | `Gklvns\AdventOfCode\Year2025\Factory` | 1, 2 |
+| 11 | `Gklvns\AdventOfCode\Year2025\Reactor` | 1, 2 |
+| 12 | `Gklvns\AdventOfCode\Year2025\ChristmasTreeFarm` | 1 |
+
+</details>
+
+## Project layout
+
+```
+bin/console                    entry point
+src/Command/RunCommand.php     the `run` command
+src/TaskLocator.php            discovers the solutions of a year
+src/Task.php                   base class of every solution
+src/File.php, src/Math.php     helpers
+src/Year<year>/                solutions, one class per day
+data/<year>/<day>/             puzzle input and examples
+```
+
+## License
+
+Licensed under the [GNU General Public License v3.0 or later](LICENSE) (`GPL-3.0-or-later`).
