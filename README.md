@@ -1,6 +1,7 @@
 # Advent of Code
 
-My [Advent of Code](https://adventofcode.com) solutions, run through a single [Symfony Console](https://symfony.com/doc/current/components/console.html) command.
+My [Advent of Code](https://adventofcode.com) solutions, run through a
+single [Symfony Console](https://symfony.com/doc/current/components/console.html) command.
 
 ## Requirements
 
@@ -17,13 +18,13 @@ composer install
 php bin/console <year> [<day> [<part>]] [--example]
 ```
 
-| Argument / option | Description                                                              |
-|-------------------|--------------------------------------------------------------------------|
-| `year`            | Year to run, e.g. `2025`.                                                |
+| Argument / option | Description                                                               |
+|-------------------|---------------------------------------------------------------------------|
+| `year`            | Year to run, e.g. `2025`.                                                 |
 | `day`             | Optional. Day to run (1-25). All available days of the year when omitted. |
-| `part`            | Optional. `1` or `2`. Both parts when omitted. Requires `day`.           |
-| `-e`, `--example` | Use `example.txt` instead of `input.txt`.                                |
-| `-v`              | Also print how long each day took.                                       |
+| `part`            | Optional. `1` or `2`. Both parts when omitted. Requires `day`.            |
+| `-e`, `--example` | Use `example.txt` instead of `input.txt`.                                 |
+| `-v`              | Also print how long each day took.                                        |
 
 Examples:
 
@@ -93,34 +94,35 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 `src/Year<year>/`.
 
 <details>
-<summary><strong>2026</strong> (4 days)</summary>
+<summary><strong>2026</strong> (5 days)</summary>
 
-| Day | Class | Parts |
-|----:|-------|-------|
-| 1 | `Gklvns\AdventOfCode\Year2026\DustyShed` | 1, 2 |
-| 2 | `Gklvns\AdventOfCode\Year2026\FulminatingFarmland` | 1, 2 |
-| 3 | `Gklvns\AdventOfCode\Year2026\FoggyForest` | 1, 2 |
-| 4 | `Gklvns\AdventOfCode\Year2026\PerilousPier` | 1, 2 |
+| Day | Class                                              | Parts |
+|----:|----------------------------------------------------|-------|
+|   1 | `Gklvns\AdventOfCode\Year2026\DustyShed`           | 1, 2  |
+|   2 | `Gklvns\AdventOfCode\Year2026\FulminatingFarmland` | 1, 2  |
+|   3 | `Gklvns\AdventOfCode\Year2026\FoggyForest`         | 1, 2  |
+|   4 | `Gklvns\AdventOfCode\Year2026\PerilousPier`        | 1, 2  |
+|   5 | `Gklvns\AdventOfCode\Year2026\RhythmicFactory`     | 1, 2  |
 
 </details>
 
 <details>
 <summary><strong>2025</strong> (12 days)</summary>
 
-| Day | Class | Parts |
-|----:|-------|-------|
-| 1 | `Gklvns\AdventOfCode\Year2025\SecretEntrance` | 1, 2 |
-| 2 | `Gklvns\AdventOfCode\Year2025\GiftShop` | 1, 2 |
-| 3 | `Gklvns\AdventOfCode\Year2025\Lobby` | 1, 2 |
-| 4 | `Gklvns\AdventOfCode\Year2025\PrintingDepartment` | 1, 2 |
-| 5 | `Gklvns\AdventOfCode\Year2025\Cafeteria` | 1, 2 |
-| 6 | `Gklvns\AdventOfCode\Year2025\TrashCompactor` | 1, 2 |
-| 7 | `Gklvns\AdventOfCode\Year2025\Laboratories` | 1, 2 |
-| 8 | `Gklvns\AdventOfCode\Year2025\Playground` | 1, 2 |
-| 9 | `Gklvns\AdventOfCode\Year2025\MovieTheater` | 1, 2 |
-| 10 | `Gklvns\AdventOfCode\Year2025\Factory` | 1, 2 |
-| 11 | `Gklvns\AdventOfCode\Year2025\Reactor` | 1, 2 |
-| 12 | `Gklvns\AdventOfCode\Year2025\ChristmasTreeFarm` | 1 |
+| Day | Class                                             | Parts |
+|----:|---------------------------------------------------|-------|
+|   1 | `Gklvns\AdventOfCode\Year2025\SecretEntrance`     | 1, 2  |
+|   2 | `Gklvns\AdventOfCode\Year2025\GiftShop`           | 1, 2  |
+|   3 | `Gklvns\AdventOfCode\Year2025\Lobby`              | 1, 2  |
+|   4 | `Gklvns\AdventOfCode\Year2025\PrintingDepartment` | 1, 2  |
+|   5 | `Gklvns\AdventOfCode\Year2025\Cafeteria`          | 1, 2  |
+|   6 | `Gklvns\AdventOfCode\Year2025\TrashCompactor`     | 1, 2  |
+|   7 | `Gklvns\AdventOfCode\Year2025\Laboratories`       | 1, 2  |
+|   8 | `Gklvns\AdventOfCode\Year2025\Playground`         | 1, 2  |
+|   9 | `Gklvns\AdventOfCode\Year2025\MovieTheater`       | 1, 2  |
+|  10 | `Gklvns\AdventOfCode\Year2025\Factory`            | 1, 2  |
+|  11 | `Gklvns\AdventOfCode\Year2025\Reactor`            | 1, 2  |
+|  12 | `Gklvns\AdventOfCode\Year2025\ChristmasTreeFarm`  | 1     |
 
 </details>
 
