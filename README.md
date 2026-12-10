@@ -94,7 +94,7 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 `src/Year<year>/`.
 
 <details>
-<summary><strong>2026</strong> (9 days)</summary>
+<summary><strong>2026</strong> (10 days)</summary>
 
 | Day | Class                                              | Parts |
 |----:|----------------------------------------------------|-------|
@@ -107,6 +107,7 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 |   7 | `Gklvns\AdventOfCode\Year2026\LavaFlows`           | 1, 2  |
 |   8 | `Gklvns\AdventOfCode\Year2026\WordPass`            | 1, 2  |
 |   9 | `Gklvns\AdventOfCode\Year2026\PeacefulParlor`      | 1, 2  |
+|  10 | `Gklvns\AdventOfCode\Year2026\IcyExpanse`          | 1, 2  |
 
 </details>
 
