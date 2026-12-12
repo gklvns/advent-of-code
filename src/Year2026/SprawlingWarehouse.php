@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace Gklvns\AdventOfCode\Year2026;
 
@@ -69,7 +69,7 @@ final class SprawlingWarehouse extends Task
             };
 
             $image = array_map(
-                static fn(array $i): array => $isAdd ? [$i[0] - $x, $i[1] - $x] : [$x - $i[1], $x - $i[0]],
+                static fn (array $i): array => $isAdd ? [$i[0] - $x, $i[1] - $x] : [$x - $i[1], $x - $i[0]],
                 $set,
             );
 
@@ -91,7 +91,7 @@ final class SprawlingWarehouse extends Task
             $set = self::merge($next);
         }
 
-        return array_sum(array_map(static fn(array $i): int => $i[1] - $i[0] + 1, $set));
+        return array_sum(array_map(static fn (array $i): int => $i[1] - $i[0] + 1, $set));
     }
 
     /**

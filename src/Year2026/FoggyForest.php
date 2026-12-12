@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace Gklvns\AdventOfCode\Year2026;
 
@@ -9,8 +9,8 @@ use Gklvns\AdventOfCode\Task;
 
 final class FoggyForest extends Task
 {
-    private const string TREE = '#';
-    private const int CORNERS = 4;
+    private const string TREE    = '#';
+    private const int    CORNERS = 4;
 
     private static int $squares = 0;
 
@@ -24,7 +24,7 @@ final class FoggyForest extends Task
         foreach (File::lines($file) as $y => $row) {
             foreach (str_split($row) as $x => $cell) {
                 if ($cell === self::TREE) {
-                    $trees[]      = [$x, $y];
+                    $trees[]     = [$x, $y];
                     $map[$y][$x] = true;
                 }
             }

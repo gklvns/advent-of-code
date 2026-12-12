@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace Gklvns\AdventOfCode\Year2025;
 
@@ -10,7 +10,7 @@ use Gklvns\AdventOfCode\Task;
 final class Lobby extends Task
 {
     private const int SHORT_LENGTH = 2;
-    private const int LONG_LENGTH = 12;
+    private const int LONG_LENGTH  = 12;
 
     private static array $input = [];
 

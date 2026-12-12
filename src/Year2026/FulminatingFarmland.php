@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace Gklvns\AdventOfCode\Year2026;
 
@@ -44,7 +44,7 @@ final class FulminatingFarmland extends Task
 
         foreach (self::$program as $target) {
             $distance += self::distance($position, $target);
-            $position  = $target;
+            $position = $target;
         }
 
         self::result($distance);
@@ -64,7 +64,7 @@ final class FulminatingFarmland extends Task
                 if ($counts[$target] > 0) {
                     $counts[$target]--;
                     $distance += self::distance($position, $target);
-                    $position  = $target;
+                    $position = $target;
                     break;
                 }
             }

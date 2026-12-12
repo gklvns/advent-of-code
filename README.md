@@ -62,7 +62,7 @@ Solutions are discovered automatically, there is no registry to update. Create `
 ```php
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace Gklvns\AdventOfCode\Year2026;
 
@@ -94,21 +94,22 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 `src/Year<year>/`.
 
 <details>
-<summary><strong>2026</strong> (11 days)</summary>
+<summary><strong>2026</strong> (12 days)</summary>
 
-| Day | Class                                              | Parts |
-|----:|----------------------------------------------------|-------|
-|   1 | `Gklvns\AdventOfCode\Year2026\DustyShed`           | 1, 2  |
-|   2 | `Gklvns\AdventOfCode\Year2026\FulminatingFarmland` | 1, 2  |
-|   3 | `Gklvns\AdventOfCode\Year2026\FoggyForest`         | 1, 2  |
-|   4 | `Gklvns\AdventOfCode\Year2026\PerilousPier`        | 1, 2  |
-|   5 | `Gklvns\AdventOfCode\Year2026\RhythmicFactory`     | 1, 2  |
-|   6 | `Gklvns\AdventOfCode\Year2026\ObscuredAirfield`    | 1, 2  |
-|   7 | `Gklvns\AdventOfCode\Year2026\LavaFlows`           | 1, 2  |
-|   8 | `Gklvns\AdventOfCode\Year2026\WordPass`            | 1, 2  |
-|   9 | `Gklvns\AdventOfCode\Year2026\PeacefulParlor`      | 1, 2  |
-|  10 | `Gklvns\AdventOfCode\Year2026\IcyExpanse`          | 1, 2  |
-|  11 | `Gklvns\AdventOfCode\Year2026\SprawlingWarehouse`  | 1, 2  |
+| Day | Class                                               | Parts |
+|----:|-----------------------------------------------------|-------|
+|   1 | `Gklvns\AdventOfCode\Year2026\DustyShed`            | 1, 2  |
+|   2 | `Gklvns\AdventOfCode\Year2026\FulminatingFarmland`  | 1, 2  |
+|   3 | `Gklvns\AdventOfCode\Year2026\FoggyForest`          | 1, 2  |
+|   4 | `Gklvns\AdventOfCode\Year2026\PerilousPier`         | 1, 2  |
+|   5 | `Gklvns\AdventOfCode\Year2026\RhythmicFactory`      | 1, 2  |
+|   6 | `Gklvns\AdventOfCode\Year2026\ObscuredAirfield`     | 1, 2  |
+|   7 | `Gklvns\AdventOfCode\Year2026\LavaFlows`            | 1, 2  |
+|   8 | `Gklvns\AdventOfCode\Year2026\WordPass`             | 1, 2  |
+|   9 | `Gklvns\AdventOfCode\Year2026\PeacefulParlor`       | 1, 2  |
+|  10 | `Gklvns\AdventOfCode\Year2026\IcyExpanse`           | 1, 2  |
+|  11 | `Gklvns\AdventOfCode\Year2026\SprawlingWarehouse`   | 1, 2  |
+|  12 | `Gklvns\AdventOfCode\Year2026\UnfathomableWorkshop` | 1     |
 
 </details>
 
