@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace Gklvns\AdventOfCode\Year2026;
 
@@ -65,12 +65,12 @@ final class RhythmicFactory extends Task
     private static function press(string $button, int $value): int
     {
         return match (true) {
-            $button === 'oct'                 => (int) decoct($value),
-            $button === 'bksp'                => intdiv($value, 10),
-            $button[0] === '*'                => $value * (int) substr($button, 1),
-            $button[0] === '/'                => intdiv($value, (int) substr($button, 1)),
-            str_contains($button, '->')       => self::replace($button, $value),
-            default                           => $value === 0 ? (int) $button : (int) ($value . $button),
+            $button === 'oct' => (int) decoct($value),
+            $button === 'bksp' => intdiv($value, 10),
+            $button[0] === '*' => $value * (int) substr($button, 1),
+            $button[0] === '/' => intdiv($value, (int) substr($button, 1)),
+            str_contains($button, '->') => self::replace($button, $value),
+            default => $value === 0 ? (int) $button : (int) ($value . $button),
         };
     }
 

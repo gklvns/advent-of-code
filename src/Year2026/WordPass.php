@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace Gklvns\AdventOfCode\Year2026;
 
@@ -52,7 +52,7 @@ final class WordPass extends Task
                 $step--;
             }
 
-            $offset = $position - ($base + intdiv($step * ($step - 1), 2));
+            $offset   = $position - ($base + intdiv($step * ($step - 1), 2));
             $position = 2 * $step - 2 - $offset;
         }
 

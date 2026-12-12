@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace Gklvns\AdventOfCode\Year2025;
 
@@ -10,8 +10,8 @@ use Gklvns\AdventOfCode\Task;
 final class PrintingDepartment extends Task
 {
     private const string ROLL_OF_PAPER = '@';
-    private const int MIN_ADJACENT = 4;
-    private const array ADJACENT = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+    private const int    MIN_ADJACENT  = 4;
+    private const array  ADJACENT      = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
 
     private static array $adjacent = [];
 
@@ -21,7 +21,9 @@ final class PrintingDepartment extends Task
     {
         self::countAdjacentPaperRolls(array_map(str_split(...), File::lines($file)));
 
-        self::$accessible = array_keys(array_filter(self::$adjacent, static fn (int $count) => $count < self::MIN_ADJACENT));
+        self::$accessible = array_keys(
+            array_filter(self::$adjacent, static fn (int $count) => $count < self::MIN_ADJACENT),
+        );
 
         self::countAccessiblePaperRolls();
         self::countRemovedAccessiblePaperRolls();
@@ -49,7 +51,10 @@ final class PrintingDepartment extends Task
 
             $count++;
 
-            [$x, $y] = explode(',', (string)$roll) |> (static fn (array $position) => array_map(intval(...), $position));
+            [$x, $y] = explode(',', (string) $roll) |> (static fn (array $position) => array_map(
+                intval(...),
+                $position,
+            ));
 
             foreach (self::ADJACENT as [$xx, $yy]) {
                 $neighbour = ($x + $xx) . ',' . ($y + $yy);
