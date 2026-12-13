@@ -9,29 +9,38 @@ use Gklvns\AdventOfCode\Task;
 
 final class LinenLayout extends Task
 {
-    public static function run(string $file): void
-    {
-        $lines    = array_map(trim(...), File::lines($file));
-        $patterns = array_flip(explode(', ', array_shift($lines)));
-        $longest  = max(array_map(strlen(...), array_keys($patterns)));
-
-        $possible = 0;
-        $ways     = 0;
-
-        foreach ($lines as $design) {
-            $count = self::countArrangements($design, $patterns, $longest);
-
-            $possible += $count > 0 ? 1 : 0;
-            $ways     += $count;
-        }
-
-        self::result($possible);
-        self::result($ways);
-    }
-
     public static function day(): int
     {
         return 19;
+    }
+
+    protected static function parse(string $file): array
+    {
+        $lines = array_map(trim(...), File::lines($file));
+
+        return [array_flip(explode(', ', array_shift($lines))), $lines];
+    }
+
+    protected static function partOne(array $onsen): int
+    {
+        return count(array_filter(self::arrangements($onsen)));
+    }
+
+    protected static function partTwo(array $onsen): int
+    {
+        return array_sum(self::arrangements($onsen));
+    }
+
+    private static function arrangements(array $onsen): array
+    {
+        [$patterns, $designs] = $onsen;
+
+        $longest = max(array_map(strlen(...), array_keys($patterns)));
+
+        return array_map(
+            static fn (string $design): int => self::countArrangements($design, $patterns, $longest),
+            $designs,
+        );
     }
 
     private static function countArrangements(string $design, array $patterns, int $longest): int

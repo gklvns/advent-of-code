@@ -12,12 +12,23 @@ final class Snailfish extends Task
     private const int EXPLODE_DEPTH = 5;
     private const int SPLIT_VALUE   = 10;
 
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $numbers = array_map(self::parse(...), File::lines($file));
+        return 18;
+    }
 
-        self::result(self::magnitude(array_reduce(array_slice($numbers, 1), self::add(...), $numbers[0])));
+    protected static function parse(string $file): array
+    {
+        return array_map(self::tokenize(...), File::lines($file));
+    }
 
+    protected static function partOne(array $numbers): int
+    {
+        return self::magnitude(array_reduce(array_slice($numbers, 1), self::add(...), $numbers[0]));
+    }
+
+    protected static function partTwo(array $numbers): int
+    {
         $largest = 0;
 
         foreach ($numbers as $i => $a) {
@@ -28,15 +39,10 @@ final class Snailfish extends Task
             }
         }
 
-        self::result($largest);
+        return $largest;
     }
 
-    public static function day(): int
-    {
-        return 18;
-    }
-
-    private static function parse(string $line): array
+    private static function tokenize(string $line): array
     {
         $tokens = [];
         $depth  = 0;
@@ -92,12 +98,7 @@ final class Snailfish extends Task
     {
         foreach ($tokens as $i => [$value, $depth]) {
             if ($value >= self::SPLIT_VALUE) {
-                array_splice(
-                    $tokens,
-                    $i,
-                    1,
-                    [[intdiv($value, 2), $depth + 1], [$value - intdiv($value, 2), $depth + 1]],
-                );
+                array_splice($tokens, $i, 1, [[intdiv($value, 2), $depth + 1], [$value - intdiv($value, 2), $depth + 1]]);
 
                 return true;
             }

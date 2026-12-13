@@ -14,7 +14,12 @@ final class Lanternfish extends Task
     private const int CYCLE      = 7;
     private const int NEWBORN    = 9;
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 6;
+    }
+
+    protected static function parse(string $file): array
     {
         $timers = array_fill(0, self::NEWBORN, 0);
 
@@ -22,13 +27,17 @@ final class Lanternfish extends Task
             $timers[(int) $timer]++;
         }
 
-        self::result(self::simulate($timers, self::SHORT_DAYS));
-        self::result(self::simulate($timers, self::LONG_DAYS));
+        return $timers;
     }
 
-    public static function day(): int
+    protected static function partOne(array $timers): int
     {
-        return 6;
+        return self::simulate($timers, self::SHORT_DAYS);
+    }
+
+    protected static function partTwo(array $timers): int
+    {
+        return self::simulate($timers, self::LONG_DAYS);
     }
 
     private static function simulate(array $timers, int $days): int

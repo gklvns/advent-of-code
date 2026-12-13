@@ -9,11 +9,31 @@ use Gklvns\AdventOfCode\Task;
 
 final class TrickShot extends Task
 {
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 17;
+    }
+
+    protected static function parse(string $file): array
     {
         preg_match_all('/-?\d+/', File::contents($file), $matches);
 
-        [$minX, $maxX, $minY, $maxY] = array_map(intval(...), $matches[0]);
+        return array_map(intval(...), $matches[0]);
+    }
+
+    protected static function partOne(array $target): int
+    {
+        return self::launch($target)[0];
+    }
+
+    protected static function partTwo(array $target): int
+    {
+        return self::launch($target)[1];
+    }
+
+    private static function launch(array $target): array
+    {
+        [$minX, $maxX, $minY, $maxY] = $target;
 
         $highest = PHP_INT_MIN;
         $hits    = 0;
@@ -27,9 +47,9 @@ final class TrickShot extends Task
                 $peak = 0;
 
                 while ($x <= $maxX && $y >= $minY) {
-                    $x  += $vx;
-                    $y  += $vy;
-                    $vx = max(0, $vx - 1);
+                    $x    += $vx;
+                    $y    += $vy;
+                    $vx   = max(0, $vx - 1);
                     $vy--;
                     $peak = max($peak, $y);
 
@@ -43,12 +63,6 @@ final class TrickShot extends Task
             }
         }
 
-        self::result($highest);
-        self::result($hits);
-    }
-
-    public static function day(): int
-    {
-        return 17;
+        return [$highest, $hits];
     }
 }

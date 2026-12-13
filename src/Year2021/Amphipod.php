@@ -18,30 +18,34 @@ final class Amphipod extends Task
 
     private const array UNFOLDED = ['D#C#B#A', 'D#B#A#C'];
 
-    public static function run(string $file): void
-    {
-        $lines = File::lines($file);
-        $rows  = [];
-
-        foreach (array_slice($lines, 2, 2) as $line) {
-            $rows[] = array_values(array_filter(str_split(trim($line)), static fn (string $char): bool => $char !== '#'),
-            );
-        }
-
-        self::result(self::organize($rows));
-
-        $unfolded = [
-            $rows[0],
-            ...array_map(static fn (string $row): array => explode('#', $row), self::UNFOLDED),
-            $rows[1],
-        ];
-
-        self::result(self::organize($unfolded));
-    }
-
     public static function day(): int
     {
         return 23;
+    }
+
+    protected static function parse(string $file): array
+    {
+        $rows = [];
+
+        foreach (array_slice(File::lines($file), 2, 2) as $line) {
+            $rows[] = array_values(array_filter(str_split(trim($line)), static fn (string $char): bool => $char !== '#'));
+        }
+
+        return $rows;
+    }
+
+    protected static function partOne(array $rows): int
+    {
+        return self::organize($rows);
+    }
+
+    protected static function partTwo(array $rows): int
+    {
+        return self::organize([
+            $rows[0],
+            ...array_map(static fn (string $row): array => explode('#', $row), self::UNFOLDED),
+            $rows[1],
+        ]);
     }
 
     private static function organize(array $rows): int

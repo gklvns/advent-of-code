@@ -13,14 +13,34 @@ final class MonkeyMarket extends Task
     private const int MODULO = 16777216;
     private const int SPAN   = 19;
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 22;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(intval(...), File::lines($file));
+    }
+
+    protected static function partOne(array $secrets): int
+    {
+        return self::simulate($secrets)[0];
+    }
+
+    protected static function partTwo(array $secrets): int
+    {
+        return self::simulate($secrets)[1];
+    }
+
+    private static function simulate(array $secrets): array
     {
         $sum     = 0;
         $totals  = [];
         $mask    = self::MODULO - 1;
         $windows = self::SPAN ** 3;
 
-        foreach (array_map(intval(...), File::lines($file)) as $secret) {
+        foreach ($secrets as $secret) {
             $seen   = [];
             $window = 0;
             $price  = $secret % 10;
@@ -43,12 +63,6 @@ final class MonkeyMarket extends Task
             $sum += $secret;
         }
 
-        self::result($sum);
-        self::result($totals === [] ? 0 : max($totals));
-    }
-
-    public static function day(): int
-    {
-        return 22;
+        return [$sum, $totals === [] ? 0 : max($totals)];
     }
 }

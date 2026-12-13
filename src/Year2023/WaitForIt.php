@@ -9,23 +9,34 @@ use Gklvns\AdventOfCode\Task;
 
 final class WaitForIt extends Task
 {
-    public static function run(string $file): void
+    public static function day(): int
     {
-        [$times, $distances] = array_map(
+        return 6;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
             static fn (string $line): array => array_map(
                 intval(...),
                 preg_split('/\s+/', trim(explode(':', $line)[1])),
             ),
             File::lines($file),
         );
-
-        self::result(array_product(array_map(self::countWins(...), $times, $distances)));
-        self::result(self::countWins((int) implode('', $times), (int) implode('', $distances)));
     }
 
-    public static function day(): int
+    protected static function partOne(array $races): int
     {
-        return 6;
+        [$times, $distances] = $races;
+
+        return array_product(array_map(self::countWins(...), $times, $distances));
+    }
+
+    protected static function partTwo(array $races): int
+    {
+        [$times, $distances] = $races;
+
+        return self::countWins((int) implode('', $times), (int) implode('', $distances));
     }
 
     private static function countWins(int $time, int $record): int

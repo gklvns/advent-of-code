@@ -14,9 +14,14 @@ final class MonkeyInTheMiddle extends Task
     private const int RELIEF       = 3;
     private const int BUSIEST      = 2;
 
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $monkeys = array_map(
+        return 11;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
             static function (string $block): array {
                 preg_match('/Starting items: ([\d, ]+)/', $block, $items);
                 preg_match('/new = old ([*+]) (\w+)/', $block, $operation);
@@ -37,14 +42,16 @@ final class MonkeyInTheMiddle extends Task
             },
             preg_split('/\R\R/', trim(File::contents($file))),
         );
-
-        self::result(self::monkeyBusiness($monkeys, self::SHORT_ROUNDS, true));
-        self::result(self::monkeyBusiness($monkeys, self::LONG_ROUNDS, false));
     }
 
-    public static function day(): int
+    protected static function partOne(array $monkeys): int
     {
-        return 11;
+        return self::monkeyBusiness($monkeys, self::SHORT_ROUNDS, true);
+    }
+
+    protected static function partTwo(array $monkeys): int
+    {
+        return self::monkeyBusiness($monkeys, self::LONG_ROUNDS, false);
     }
 
     private static function monkeyBusiness(array $monkeys, int $rounds, bool $relief): int

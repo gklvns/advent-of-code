@@ -12,17 +12,24 @@ final class TuningTrouble extends Task
     private const int PACKET_LENGTH  = 4;
     private const int MESSAGE_LENGTH = 14;
 
-    public static function run(string $file): void
-    {
-        $signal = trim(File::contents($file));
-
-        self::result(self::findMarker($signal, self::PACKET_LENGTH));
-        self::result(self::findMarker($signal, self::MESSAGE_LENGTH));
-    }
-
     public static function day(): int
     {
         return 6;
+    }
+
+    protected static function parse(string $file): string
+    {
+        return trim(File::contents($file));
+    }
+
+    protected static function partOne(string $signal): int
+    {
+        return self::findMarker($signal, self::PACKET_LENGTH);
+    }
+
+    protected static function partTwo(string $signal): int
+    {
+        return self::findMarker($signal, self::MESSAGE_LENGTH);
     }
 
     private static function findMarker(string $signal, int $length): int

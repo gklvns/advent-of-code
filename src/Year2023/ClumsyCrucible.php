@@ -12,28 +12,33 @@ final class ClumsyCrucible extends Task
 {
     private const array DIRECTIONS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
-    private static array $grid = [];
-
-    public static function run(string $file): void
-    {
-        self::$grid = array_map(
-            static fn (string $line): array => array_map(intval(...), str_split(trim($line))),
-            File::lines($file),
-        );
-
-        self::result(self::minimumHeatLoss(1, 3));
-        self::result(self::minimumHeatLoss(4, 10));
-    }
-
     public static function day(): int
     {
         return 17;
     }
 
-    private static function minimumHeatLoss(int $minimum, int $maximum): int
+    protected static function parse(string $file): array
     {
-        $height = count(self::$grid);
-        $width  = count(self::$grid[0]);
+        return array_map(
+            static fn (string $line): array => array_map(intval(...), str_split(trim($line))),
+            File::lines($file),
+        );
+    }
+
+    protected static function partOne(array $grid): int
+    {
+        return self::minimumHeatLoss($grid, 1, 3);
+    }
+
+    protected static function partTwo(array $grid): int
+    {
+        return self::minimumHeatLoss($grid, 4, 10);
+    }
+
+    private static function minimumHeatLoss(array $grid, int $minimum, int $maximum): int
+    {
+        $height = count($grid);
+        $width  = count($grid[0]);
         $costs  = [];
         $queue  = new SplPriorityQueue();
 
@@ -67,7 +72,7 @@ final class ClumsyCrucible extends Task
                         break;
                     }
 
-                    $total += self::$grid[$ny][$nx];
+                    $total += $grid[$ny][$nx];
 
                     $cell = $ny * $width + $nx;
                     $next = 1 - $axis;

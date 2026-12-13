@@ -9,9 +9,18 @@ use Gklvns\AdventOfCode\Task;
 
 final class SeaCucumber extends Task
 {
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $grid   = array_map(trim(...), File::lines($file));
+        return 25;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(trim(...), File::lines($file));
+    }
+
+    protected static function partOne(array $grid): int
+    {
         $height = count($grid);
         $width  = strlen($grid[0]);
 
@@ -48,15 +57,8 @@ final class SeaCucumber extends Task
             $grid = $next;
 
             if (!$moved) {
-                self::result($step);
-
-                return;
+                return $step;
             }
         }
-    }
-
-    public static function day(): int
-    {
-        return 25;
     }
 }

@@ -11,7 +11,12 @@ final class BoilingBoulders extends Task
 {
     private const array DIRECTIONS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 18;
+    }
+
+    protected static function parse(string $file): array
     {
         $cubes = [];
 
@@ -19,6 +24,21 @@ final class BoilingBoulders extends Task
             $cubes[trim($line)] = array_map(intval(...), explode(',', trim($line)));
         }
 
+        return $cubes;
+    }
+
+    protected static function partOne(array $cubes): int
+    {
+        return self::measure($cubes)[0];
+    }
+
+    protected static function partTwo(array $cubes): int
+    {
+        return self::measure($cubes)[1];
+    }
+
+    private static function measure(array $cubes): array
+    {
         $min = min(array_merge(...array_values($cubes))) - 1;
         $max = max(array_merge(...array_values($cubes))) + 1;
 
@@ -36,11 +56,7 @@ final class BoilingBoulders extends Task
                 $nz  = $z + $dz;
                 $key = "$nx,$ny,$nz";
 
-                if (min($nx, $ny, $nz) < $min || max(
-                        $nx,
-                        $ny,
-                        $nz,
-                    ) > $max || isset($cubes[$key]) || isset($outside[$key])) {
+                if (min($nx, $ny, $nz) < $min || max($nx, $ny, $nz) > $max || isset($cubes[$key]) || isset($outside[$key])) {
                     continue;
                 }
 
@@ -58,12 +74,6 @@ final class BoilingBoulders extends Task
             }
         }
 
-        self::result($surface);
-        self::result($exterior);
-    }
-
-    public static function day(): int
-    {
-        return 18;
+        return [$surface, $exterior];
     }
 }

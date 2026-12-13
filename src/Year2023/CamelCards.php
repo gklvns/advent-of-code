@@ -13,30 +13,35 @@ final class CamelCards extends Task
     private const string JOKER_CARDS  = 'J23456789TQKA';
     private const string RANK_SYMBOLS = 'abcdefghijklm';
 
-    private static array $hands = [];
-
-    public static function run(string $file): void
-    {
-        self::$hands = array_map(
-            static fn (string $line): array => explode(' ', trim($line)),
-            File::lines($file),
-        );
-
-        self::sumWinnings(false);
-        self::sumWinnings(true);
-    }
-
     public static function day(): int
     {
         return 7;
     }
 
-    private static function sumWinnings(bool $jokers): void
+    protected static function parse(string $file): array
+    {
+        return array_map(
+            static fn (string $line): array => explode(' ', trim($line)),
+            File::lines($file),
+        );
+    }
+
+    protected static function partOne(array $hands): int
+    {
+        return self::sumWinnings($hands, false);
+    }
+
+    protected static function partTwo(array $hands): int
+    {
+        return self::sumWinnings($hands, true);
+    }
+
+    private static function sumWinnings(array $hands, bool $jokers): int
     {
         $order = $jokers ? self::JOKER_CARDS : self::CARDS;
         $keys  = [];
 
-        foreach (self::$hands as [$hand, $bid]) {
+        foreach ($hands as [$hand, $bid]) {
             $keys[] = [self::type($hand, $jokers) . strtr($hand, $order, self::RANK_SYMBOLS), (int) $bid];
         }
 
@@ -48,7 +53,7 @@ final class CamelCards extends Task
             $sum += ($rank + 1) * $bid;
         }
 
-        self::result($sum);
+        return $sum;
     }
 
     private static function type(string $hand, bool $jokers): string

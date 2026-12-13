@@ -13,34 +13,42 @@ final class WarehouseWoes extends Task
 
     private const array WIDENED = ['#' => '##', 'O' => '[]', '.' => '..', '@' => '@.'];
 
-    private static array  $map   = [];
-    private static string $moves = '';
-
-    public static function run(string $file): void
-    {
-        [$map, $moves] = preg_split('/\R\R/', trim(File::contents($file)));
-
-        self::$map   = array_map(trim(...), explode("\n", $map));
-        self::$moves = preg_replace('/\s+/', '', $moves);
-
-        self::sumCoordinates(self::$map);
-        self::sumCoordinates(
-            array_map(
-                static fn (string $row): string => implode(
-                    '',
-                    array_map(static fn (string $c): string => self::WIDENED[$c], str_split($row)),
-                ),
-                self::$map,
-            ),
-        );
-    }
-
     public static function day(): int
     {
         return 15;
     }
 
-    private static function sumCoordinates(array $rows): void
+    protected static function parse(string $file): array
+    {
+        [$map, $moves] = preg_split('/\R\R/', trim(File::contents($file)));
+
+        return [array_map(trim(...), explode("\n", $map)), preg_replace('/\s+/', '', $moves)];
+    }
+
+    protected static function partOne(array $warehouse): int
+    {
+        [$map, $moves] = $warehouse;
+
+        return self::sumCoordinates($map, $moves);
+    }
+
+    protected static function partTwo(array $warehouse): int
+    {
+        [$map, $moves] = $warehouse;
+
+        return self::sumCoordinates(
+            array_map(
+                static fn (string $row): string => implode(
+                    '',
+                    array_map(static fn (string $c): string => self::WIDENED[$c], str_split($row)),
+                ),
+                $map,
+            ),
+            $moves,
+        );
+    }
+
+    private static function sumCoordinates(array $rows, string $moves): int
     {
         $grid = array_map(str_split(...), $rows);
 
@@ -52,7 +60,7 @@ final class WarehouseWoes extends Task
             }
         }
 
-        foreach (str_split(self::$moves) as $move) {
+        foreach (str_split($moves) as $move) {
             [$dy, $dx] = self::MOVES[$move];
 
             $cells = self::pushedCells($grid, $y, $x, $dy, $dx);
@@ -89,7 +97,7 @@ final class WarehouseWoes extends Task
             }
         }
 
-        self::result($sum);
+        return $sum;
     }
 
     private static function pushedCells(array $grid, int $y, int $x, int $dy, int $dx): ?array

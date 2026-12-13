@@ -9,7 +9,12 @@ use Gklvns\AdventOfCode\Task;
 
 final class SandSlabs extends Task
 {
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 22;
+    }
+
+    protected static function parse(string $file): array
     {
         $bricks = array_map(
             static function (string $line): array {
@@ -22,8 +27,23 @@ final class SandSlabs extends Task
 
         usort($bricks, static fn (array $a, array $b): int => min($a[2], $a[5]) <=> min($b[2], $b[5]));
 
-        $heights = [];
-        $owners = [];
+        return $bricks;
+    }
+
+    protected static function partOne(array $bricks): int
+    {
+        return self::settle($bricks)[0];
+    }
+
+    protected static function partTwo(array $bricks): int
+    {
+        return self::settle($bricks)[1];
+    }
+
+    private static function settle(array $bricks): array
+    {
+        $heights    = [];
+        $owners     = [];
         $supporters = [];
         $supporting = [];
 
@@ -86,12 +106,6 @@ final class SandSlabs extends Task
             $fall += count($fallen) - 1;
         }
 
-        self::result($safe);
-        self::result($fall);
-    }
-
-    public static function day(): int
-    {
-        return 22;
+        return [$safe, $fall];
     }
 }

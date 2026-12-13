@@ -14,16 +14,22 @@ final class SmokeBasin extends Task
     private const int RIDGE   = 9;
     private const int LARGEST = 3;
 
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $grid = array_map(
+        return 9;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
             static fn (string $line): array => array_map(intval(...), str_split(trim($line))),
             File::lines($file),
         );
+    }
 
-        $risk   = 0;
-        $basins = [];
-        $seen   = [];
+    protected static function partOne(array $grid): int
+    {
+        $risk = 0;
 
         foreach ($grid as $y => $row) {
             foreach ($row as $x => $height) {
@@ -34,7 +40,19 @@ final class SmokeBasin extends Task
                 }
 
                 $risk += $isLow ? $height + 1 : 0;
+            }
+        }
 
+        return $risk;
+    }
+
+    protected static function partTwo(array $grid): int
+    {
+        $basins = [];
+        $seen   = [];
+
+        foreach ($grid as $y => $row) {
+            foreach ($row as $x => $height) {
                 if ($height === self::RIDGE || isset($seen["$y,$x"])) {
                     continue;
                 }
@@ -60,12 +78,6 @@ final class SmokeBasin extends Task
 
         rsort($basins);
 
-        self::result($risk);
-        self::result(array_product(array_slice($basins, 0, self::LARGEST)));
-    }
-
-    public static function day(): int
-    {
-        return 9;
+        return array_product(array_slice($basins, 0, self::LARGEST));
     }
 }

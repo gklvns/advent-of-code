@@ -11,7 +11,12 @@ final class CodeChronicle extends Task
 {
     private const int HEIGHT = 7;
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 25;
+    }
+
+    protected static function parse(string $file): array
     {
         $locks = [];
         $keys  = [];
@@ -26,6 +31,13 @@ final class CodeChronicle extends Task
             }
         }
 
+        return [$locks, $keys];
+    }
+
+    protected static function partOne(array $schematics): int
+    {
+        [$locks, $keys] = $schematics;
+
         $fits = 0;
 
         foreach ($locks as $lock) {
@@ -34,11 +46,6 @@ final class CodeChronicle extends Task
             }
         }
 
-        self::result($fits);
-    }
-
-    public static function day(): int
-    {
-        return 25;
+        return $fits;
     }
 }

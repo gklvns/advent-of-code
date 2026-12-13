@@ -11,17 +11,24 @@ final class SonarSweep extends Task
 {
     private const int WINDOW = 3;
 
-    public static function run(string $file): void
-    {
-        $depths = array_map(intval(...), File::lines($file));
-
-        self::result(self::countIncreases($depths, 1));
-        self::result(self::countIncreases($depths, self::WINDOW));
-    }
-
     public static function day(): int
     {
         return 1;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(intval(...), File::lines($file));
+    }
+
+    protected static function partOne(array $depths): int
+    {
+        return self::countIncreases($depths, 1);
+    }
+
+    protected static function partTwo(array $depths): int
+    {
+        return self::countIncreases($depths, self::WINDOW);
     }
 
     private static function countIncreases(array $depths, int $gap): int

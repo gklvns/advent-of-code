@@ -11,38 +11,42 @@ final class DistressSignal extends Task
 {
     private const array DIVIDERS = [[[2]], [[6]]];
 
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $packets = array_map(
+        return 13;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
             static fn (string $line): array => json_decode(trim($line), true),
             File::lines($file),
         );
+    }
 
+    protected static function partOne(array $packets): int
+    {
         $sum = 0;
 
         foreach (array_chunk($packets, 2) as $index => [$left, $right]) {
             $sum += self::compare($left, $right) < 0 ? $index + 1 : 0;
         }
 
-        self::result($sum);
+        return $sum;
+    }
 
+    protected static function partTwo(array $packets): int
+    {
         $packets = [...$packets, ...self::DIVIDERS];
 
         usort($packets, self::compare(...));
 
-        self::result(
-            array_product(
-                array_map(
-                    static fn (array $divider): int => array_search($divider, $packets, true) + 1,
-                    self::DIVIDERS,
-                ),
+        return array_product(
+            array_map(
+                static fn (array $divider): int => array_search($divider, $packets, true) + 1,
+                self::DIVIDERS,
             ),
         );
-    }
-
-    public static function day(): int
-    {
-        return 13;
     }
 
     private static function compare(int|array $left, int|array $right): int

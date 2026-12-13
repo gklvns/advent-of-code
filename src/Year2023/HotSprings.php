@@ -11,30 +11,39 @@ final class HotSprings extends Task
 {
     private const int FOLDS = 5;
 
-    public static function run(string $file): void
-    {
-        $short = 0;
-        $long  = 0;
-
-        foreach (File::lines($file) as $line) {
-            [$springs, $groups] = explode(' ', trim($line));
-
-            $groups = array_map(intval(...), explode(',', $groups));
-
-            $short += self::countArrangements($springs, $groups);
-            $long  += self::countArrangements(
-                implode('?', array_fill(0, self::FOLDS, $springs)),
-                array_merge(...array_fill(0, self::FOLDS, $groups)),
-            );
-        }
-
-        self::result($short);
-        self::result($long);
-    }
-
     public static function day(): int
     {
         return 12;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
+            static function (string $line): array {
+                [$springs, $groups] = explode(' ', trim($line));
+
+                return [$springs, array_map(intval(...), explode(',', $groups))];
+            },
+            File::lines($file),
+        );
+    }
+
+    protected static function partOne(array $records): int
+    {
+        return array_sum(array_map(static fn (array $record): int => self::countArrangements($record[0], $record[1]), $records));
+    }
+
+    protected static function partTwo(array $records): int
+    {
+        return array_sum(
+            array_map(
+                static fn (array $record): int => self::countArrangements(
+                    implode('?', array_fill(0, self::FOLDS, $record[0])),
+                    array_merge(...array_fill(0, self::FOLDS, $record[1])),
+                ),
+                $records,
+            ),
+        );
     }
 
     private static function countArrangements(string $springs, array $groups): int

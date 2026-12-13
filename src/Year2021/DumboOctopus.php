@@ -12,33 +12,41 @@ final class DumboOctopus extends Task
     private const int STEPS     = 100;
     private const int THRESHOLD = 9;
 
-    public static function run(string $file): void
-    {
-        $grid = array_map(
-            static fn (string $line): array => array_map(intval(...), str_split(trim($line))),
-            File::lines($file),
-        );
-
-        $total    = 0;
-        $firstAll = null;
-
-        for ($step = 1; $firstAll === null || $step <= self::STEPS; $step++) {
-            $flashes = self::step($grid);
-
-            $total += $step <= self::STEPS ? $flashes : 0;
-
-            if ($firstAll === null && $flashes === count($grid) * count($grid[0])) {
-                $firstAll = $step;
-            }
-        }
-
-        self::result($total);
-        self::result($firstAll);
-    }
-
     public static function day(): int
     {
         return 11;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
+            static fn (string $line): array => array_map(intval(...), str_split(trim($line))),
+            File::lines($file),
+        );
+    }
+
+    protected static function partOne(array $grid): int
+    {
+        $total = 0;
+
+        for ($step = 1; $step <= self::STEPS; $step++) {
+            $total += self::step($grid);
+        }
+
+        return $total;
+    }
+
+    protected static function partTwo(array $grid): int
+    {
+        $cells = count($grid) * count($grid[0]);
+
+        $step = 1;
+
+        while (self::step($grid) !== $cells) {
+            $step++;
+        }
+
+        return $step;
     }
 
     private static function step(array &$grid): int

@@ -9,11 +9,14 @@ use Gklvns\AdventOfCode\Task;
 
 final class BridgeRepair extends Task
 {
-    private static array $equations = [];
-
-    public static function run(string $file): void
+    public static function day(): int
     {
-        self::$equations = array_map(
+        return 7;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
             static function (string $line): array {
                 [$target, $numbers] = explode(': ', trim($line));
 
@@ -21,27 +24,29 @@ final class BridgeRepair extends Task
             },
             File::lines($file),
         );
-
-        self::sumCalibrations(false);
-        self::sumCalibrations(true);
     }
 
-    public static function day(): int
+    protected static function partOne(array $equations): int
     {
-        return 7;
+        return self::sumCalibrations($equations, false);
     }
 
-    private static function sumCalibrations(bool $concatenate): void
+    protected static function partTwo(array $equations): int
+    {
+        return self::sumCalibrations($equations, true);
+    }
+
+    private static function sumCalibrations(array $equations, bool $concatenate): int
     {
         $sum = 0;
 
-        foreach (self::$equations as [$target, $numbers]) {
+        foreach ($equations as [$target, $numbers]) {
             if (self::canSolve($target, $numbers, 1, $numbers[0], $concatenate)) {
                 $sum += $target;
             }
         }
 
-        self::result($sum);
+        return $sum;
     }
 
     private static function canSolve(int $target, array $numbers, int $index, int $value, bool $concatenate): bool

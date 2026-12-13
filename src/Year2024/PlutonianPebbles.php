@@ -12,26 +12,29 @@ final class PlutonianPebbles extends Task
     private const int SHORT_BLINKS = 25;
     private const int LONG_BLINKS  = 75;
     private const int MULTIPLIER   = 2024;
- 
-    private static array $stones = [];
-
-    public static function run(string $file): void
-    {
-        self::$stones = array_count_values(array_map(intval(...), preg_split('/\s+/', trim(File::contents($file)))));
-
-        self::countStones(self::SHORT_BLINKS);
-        self::countStones(self::LONG_BLINKS);
-    }
 
     public static function day(): int
     {
         return 11;
     }
 
-    private static function countStones(int $blinks): void
+    protected static function parse(string $file): array
     {
-        $stones = self::$stones;
+        return array_count_values(array_map(intval(...), preg_split('/\s+/', trim(File::contents($file)))));
+    }
 
+    protected static function partOne(array $stones): int
+    {
+        return self::countStones($stones, self::SHORT_BLINKS);
+    }
+
+    protected static function partTwo(array $stones): int
+    {
+        return self::countStones($stones, self::LONG_BLINKS);
+    }
+
+    private static function countStones(array $stones, int $blinks): int
+    {
         for ($i = 0; $i < $blinks; $i++) {
             $next = [];
 
@@ -44,7 +47,7 @@ final class PlutonianPebbles extends Task
             $stones = $next;
         }
 
-        self::result(array_sum($stones));
+        return array_sum($stones);
     }
 
     private static function blink(int $stone): array

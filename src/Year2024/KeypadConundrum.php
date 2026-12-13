@@ -31,35 +31,41 @@ final class KeypadConundrum extends Task
     private const int SHORT_CHAIN = 2;
     private const int LONG_CHAIN  = 25;
 
-    private static array $codes = [];
-    private static array $cache = [];
-
-    public static function run(string $file): void
-    {
-        self::$codes = array_map(trim(...), File::lines($file));
-        self::$cache = [];
-
-        self::sumComplexities(self::SHORT_CHAIN);
-        self::sumComplexities(self::LONG_CHAIN);
-    }
-
     public static function day(): int
     {
         return 21;
     }
 
-    private static function sumComplexities(int $robots): void
+    protected static function parse(string $file): array
     {
-        $sum = 0;
+        return array_map(trim(...), File::lines($file));
+    }
 
-        foreach (self::$codes as $code) {
+    protected static function partOne(array $codes): int
+    {
+        return self::sumComplexities($codes, self::SHORT_CHAIN);
+    }
+
+    protected static function partTwo(array $codes): int
+    {
+        return self::sumComplexities($codes, self::LONG_CHAIN);
+    }
+
+    private static function sumComplexities(array $codes, int $robots): int
+    {
+        $cache = [];
+        $sum   = 0;
+
+        foreach ($codes as $code) {
             $length = 0;
             $from   = 'A';
 
             foreach (str_split($code) as $to) {
                 $length += min(
                     array_map(
-                        static fn (string $path): int => self::length($path, $robots),
+                        static function (string $path) use ($robots, &$cache): int {
+                            return self::length($path, $robots, $cache);
+                        },
                         self::paths(self::NUMERIC, self::NUMERIC_GAP, $from, $to),
                     ),
                 );
@@ -69,10 +75,10 @@ final class KeypadConundrum extends Task
             $sum += $length * (int) $code;
         }
 
-        self::result($sum);
+        return $sum;
     }
 
-    private static function length(string $sequence, int $robots): int
+    private static function length(string $sequence, int $robots, array &$cache): int
     {
         if ($robots === 0) {
             return strlen($sequence);
@@ -80,8 +86,8 @@ final class KeypadConundrum extends Task
 
         $key = "$sequence|$robots";
 
-        if (isset(self::$cache[$key])) {
-            return self::$cache[$key];
+        if (isset($cache[$key])) {
+            return $cache[$key];
         }
 
         $length = 0;
@@ -90,14 +96,16 @@ final class KeypadConundrum extends Task
         foreach (str_split($sequence) as $to) {
             $length += min(
                 array_map(
-                    static fn (string $path): int => self::length($path, $robots - 1),
+                    static function (string $path) use ($robots, &$cache): int {
+                        return self::length($path, $robots - 1, $cache);
+                    },
                     self::paths(self::DIRECTIONAL, self::DIRECTIONAL_GAP, $from, $to),
                 ),
             );
             $from   = $to;
         }
 
-        return self::$cache[$key] = $length;
+        return $cache[$key] = $length;
     }
 
     private static function paths(array $keypad, array $gap, string $from, string $to): array

@@ -22,44 +22,54 @@ final class CeresSearch extends Task
         [1, 1],
     ];
 
-    private static array $grid = [];
-
-    public static function run(string $file): void
-    {
-        self::$grid = File::lines($file);
-
-        self::countWords();
-        self::countCrosses();
-    }
-
     public static function day(): int
     {
         return 4;
     }
 
-    private static function countWords(): void
+    protected static function parse(string $file): array
+    {
+        return File::lines($file);
+    }
+
+    protected static function partOne(array $grid): int
     {
         $count = 0;
 
-        foreach (self::$grid as $y => $row) {
+        foreach ($grid as $y => $row) {
             foreach (str_split($row) as $x => $char) {
                 if ($char !== self::WORD[0]) {
                     continue;
                 }
 
                 foreach (self::DIRECTIONS as [$dy, $dx]) {
-                    $count += self::spells($y, $x, $dy, $dx) ? 1 : 0;
+                    $count += self::spells($grid, $y, $x, $dy, $dx) ? 1 : 0;
                 }
             }
         }
 
-        self::result($count);
+        return $count;
     }
 
-    private static function spells(int $y, int $x, int $dy, int $dx): bool
+    protected static function partTwo(array $grid): int
+    {
+        $count = 0;
+
+        foreach ($grid as $y => $row) {
+            foreach (str_split($row) as $x => $char) {
+                if ($char === 'A' && self::isCross($grid, $y, $x)) {
+                    $count++;
+                }
+            }
+        }
+
+        return $count;
+    }
+
+    private static function spells(array $grid, int $y, int $x, int $dy, int $dx): bool
     {
         for ($i = 1, $length = strlen(self::WORD); $i < $length; $i++) {
-            if (self::at($y + $i * $dy, $x + $i * $dx) !== self::WORD[$i]) {
+            if (self::at($grid, $y + $i * $dy, $x + $i * $dx) !== self::WORD[$i]) {
                 return false;
             }
         }
@@ -67,33 +77,18 @@ final class CeresSearch extends Task
         return true;
     }
 
-    private static function countCrosses(): void
-    {
-        $count = 0;
-
-        foreach (self::$grid as $y => $row) {
-            foreach (str_split($row) as $x => $char) {
-                if ($char === 'A' && self::isCross($y, $x)) {
-                    $count++;
-                }
-            }
-        }
-
-        self::result($count);
-    }
-
-    private static function isCross(int $y, int $x): bool
+    private static function isCross(array $grid, int $y, int $x): bool
     {
         $diagonals = [
-            self::at($y - 1, $x - 1) . self::at($y + 1, $x + 1),
-            self::at($y - 1, $x + 1) . self::at($y + 1, $x - 1),
+            self::at($grid, $y - 1, $x - 1) . self::at($grid, $y + 1, $x + 1),
+            self::at($grid, $y - 1, $x + 1) . self::at($grid, $y + 1, $x - 1),
         ];
 
         return array_all($diagonals, static fn (string $pair): bool => $pair === 'MS' || $pair === 'SM');
     }
 
-    private static function at(int $y, int $x): string
+    private static function at(array $grid, int $y, int $x): string
     {
-        return $y < 0 || $x < 0 ? '' : self::$grid[$y][$x] ?? '';
+        return $y < 0 || $x < 0 ? '' : $grid[$y][$x] ?? '';
     }
 }

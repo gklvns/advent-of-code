@@ -13,7 +13,12 @@ final class LavaductLagoon extends Task
 
     private const array HEX_DIRECTIONS = ['R', 'D', 'L', 'U'];
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 18;
+    }
+
+    protected static function parse(string $file): array
     {
         $plan   = [];
         $hidden = [];
@@ -25,13 +30,17 @@ final class LavaductLagoon extends Task
             $hidden[] = [self::HEX_DIRECTIONS[(int) $matches[4]], hexdec($matches[3])];
         }
 
-        self::result(self::measure($plan));
-        self::result(self::measure($hidden));
+        return [$plan, $hidden];
     }
 
-    public static function day(): int
+    protected static function partOne(array $instructions): int
     {
-        return 18;
+        return self::measure($instructions[0]);
+    }
+
+    protected static function partTwo(array $instructions): int
+    {
+        return self::measure($instructions[1]);
     }
 
     private static function measure(array $instructions): int

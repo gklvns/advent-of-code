@@ -22,10 +22,30 @@ final class PipeMaze extends Task
         'F' => ['S', 'E'],
     ];
 
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $grid = array_map(trim(...), File::lines($file));
+        return 10;
+    }
 
+    protected static function parse(string $file): array
+    {
+        return array_map(trim(...), File::lines($file));
+    }
+
+    protected static function partOne(array $grid): int
+    {
+        return intdiv(self::traverse($grid)[0], 2);
+    }
+
+    protected static function partTwo(array $grid): int
+    {
+        [$length, $area] = self::traverse($grid);
+
+        return intdiv(abs($area) - $length, 2) + 1;
+    }
+
+    private static function traverse(array $grid): array
+    {
         foreach ($grid as $y => $row) {
             if (($x = strpos($row, 'S')) !== false) {
                 break;
@@ -59,7 +79,7 @@ final class PipeMaze extends Task
             $y = $nextY;
             $x = $nextX;
 
-            $pipe = $grid[$y][$x];
+            $pipe      = $grid[$y][$x];
             $direction = $pipe === 'S'
                 ? $direction
                 : current(
@@ -67,12 +87,6 @@ final class PipeMaze extends Task
                 );
         } while ($pipe !== 'S');
 
-        self::result(intdiv($length, 2));
-        self::result(intdiv(abs($area) - $length, 2) + 1);
-    }
-
-    public static function day(): int
-    {
-        return 10;
+        return [$length, $area];
     }
 }

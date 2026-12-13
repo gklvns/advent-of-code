@@ -9,54 +9,60 @@ use Gklvns\AdventOfCode\Task;
 
 final class MonkeyMath extends Task
 {
-    private static array $jobs   = [];
-    private static array $values = [];
-
-    public static function run(string $file): void
-    {
-        self::$jobs   = [];
-        self::$values = [];
-
-        foreach (File::lines($file) as $line) {
-            [$name, $job] = explode(': ', trim($line));
-
-            self::$jobs[$name] = is_numeric($job) ? (int) $job : explode(' ', $job);
-        }
-
-        self::result(self::evaluate('root'));
-
-        [$left, , $right] = self::$jobs['root'];
-
-        self::result(
-            self::dependsOnHuman($left)
-                ? self::solve($left, self::evaluate($right))
-                : self::solve($right, self::evaluate($left)),
-        );
-    }
-
     public static function day(): int
     {
         return 21;
     }
 
-    private static function evaluate(string $monkey): int
+    protected static function parse(string $file): array
     {
-        if (isset(self::$values[$monkey])) {
-            return self::$values[$monkey];
+        $jobs = [];
+
+        foreach (File::lines($file) as $line) {
+            [$name, $job] = explode(': ', trim($line));
+
+            $jobs[$name] = is_numeric($job) ? (int) $job : explode(' ', $job);
         }
 
-        $job = self::$jobs[$monkey];
+        return $jobs;
+    }
+
+    protected static function partOne(array $jobs): int
+    {
+        $values = [];
+
+        return self::evaluate($jobs, $values, 'root');
+    }
+
+    protected static function partTwo(array $jobs): int
+    {
+        $values = [];
+
+        [$left, , $right] = $jobs['root'];
+
+        return self::dependsOnHuman($jobs, $left)
+            ? self::solve($jobs, $values, $left, self::evaluate($jobs, $values, $right))
+            : self::solve($jobs, $values, $right, self::evaluate($jobs, $values, $left));
+    }
+
+    private static function evaluate(array $jobs, array &$values, string $monkey): int
+    {
+        if (isset($values[$monkey])) {
+            return $values[$monkey];
+        }
+
+        $job = $jobs[$monkey];
 
         if (is_int($job)) {
-            return self::$values[$monkey] = $job;
+            return $values[$monkey] = $job;
         }
 
         [$left, $operator, $right] = $job;
 
-        $a = self::evaluate($left);
-        $b = self::evaluate($right);
+        $a = self::evaluate($jobs, $values, $left);
+        $b = self::evaluate($jobs, $values, $right);
 
-        return self::$values[$monkey] = match ($operator) {
+        return $values[$monkey] = match ($operator) {
             '+' => $a + $b,
             '-' => $a - $b,
             '*' => $a * $b,
@@ -64,29 +70,31 @@ final class MonkeyMath extends Task
         };
     }
 
-    private static function dependsOnHuman(string $monkey): bool
+    private static function dependsOnHuman(array $jobs, string $monkey): bool
     {
         if ($monkey === 'humn') {
             return true;
         }
 
-        $job = self::$jobs[$monkey];
+        $job = $jobs[$monkey];
 
-        return !is_int($job) && (self::dependsOnHuman($job[0]) || self::dependsOnHuman($job[2]));
+        return !is_int($job) && (self::dependsOnHuman($jobs, $job[0]) || self::dependsOnHuman($jobs, $job[2]));
     }
 
-    private static function solve(string $monkey, int $target): int
+    private static function solve(array $jobs, array &$values, string $monkey, int $target): int
     {
         if ($monkey === 'humn') {
             return $target;
         }
 
-        [$left, $operator, $right] = self::$jobs[$monkey];
+        [$left, $operator, $right] = $jobs[$monkey];
 
-        if (self::dependsOnHuman($left)) {
-            $known = self::evaluate($right);
+        if (self::dependsOnHuman($jobs, $left)) {
+            $known = self::evaluate($jobs, $values, $right);
 
             return self::solve(
+                $jobs,
+                $values,
                 $left,
                 match ($operator) {
                     '+' => $target - $known,
@@ -97,9 +105,11 @@ final class MonkeyMath extends Task
             );
         }
 
-        $known = self::evaluate($left);
+        $known = self::evaluate($jobs, $values, $left);
 
         return self::solve(
+            $jobs,
+            $values,
             $right,
             match ($operator) {
                 '+' => $target - $known,

@@ -11,20 +11,44 @@ final class BeaconScanner extends Task
 {
     private const int OVERLAP = 12;
 
-    private static array $rotations = [];
-
-    public static function run(string $file): void
+    public static function day(): int
     {
-        self::$rotations = self::rotations();
+        return 19;
+    }
 
-        $scanners = array_map(
+    protected static function parse(string $file): array
+    {
+        return array_map(
             static fn (string $block): array => array_map(
                 static fn (string $line): array => array_map(intval(...), explode(',', $line)),
                 array_slice(preg_split('/\R/', trim($block)), 1),
             ),
             preg_split('/\R\R/', trim(File::contents($file))),
         );
+    }
 
+    protected static function partOne(array $scanners): int
+    {
+        return count(self::locate($scanners)[0]);
+    }
+
+    protected static function partTwo(array $scanners): int
+    {
+        $positions = self::locate($scanners)[1];
+        $largest   = 0;
+
+        foreach ($positions as $a) {
+            foreach ($positions as $b) {
+                $largest = max($largest, abs($a[0] - $b[0]) + abs($a[1] - $b[1]) + abs($a[2] - $b[2]));
+            }
+        }
+
+        return $largest;
+    }
+
+    private static function locate(array $scanners): array
+    {
+        $rotations = self::rotations();
         $beacons   = [];
         $positions = [[0, 0, 0]];
         $aligned   = [0 => $scanners[0]];
@@ -37,7 +61,7 @@ final class BeaconScanner extends Task
 
         for ($i = 0; $i < count($queue); $i++) {
             foreach ($remaining as $key => $index) {
-                $match = self::align($aligned[$queue[$i]], $scanners[$index]);
+                $match = self::align($rotations, $aligned[$queue[$i]], $scanners[$index]);
 
                 if ($match === null) {
                     continue;
@@ -57,26 +81,12 @@ final class BeaconScanner extends Task
             }
         }
 
-        $largest = 0;
-
-        foreach ($positions as $a) {
-            foreach ($positions as $b) {
-                $largest = max($largest, abs($a[0] - $b[0]) + abs($a[1] - $b[1]) + abs($a[2] - $b[2]));
-            }
-        }
-
-        self::result(count($beacons));
-        self::result($largest);
+        return [$beacons, $positions];
     }
 
-    public static function day(): int
+    private static function align(array $rotations, array $known, array $unknown): ?array
     {
-        return 19;
-    }
-
-    private static function align(array $known, array $unknown): ?array
-    {
-        foreach (self::$rotations as $rotation) {
+        foreach ($rotations as $rotation) {
             $rotated = array_map($rotation, $unknown);
             $votes   = [];
 
@@ -89,11 +99,7 @@ final class BeaconScanner extends Task
 
                         return [
                             array_map(
-                                static fn (array $point): array => [
-                                    $point[0] + $position[0],
-                                    $point[1] + $position[1],
-                                    $point[2] + $position[2],
-                                ],
+                                static fn (array $point): array => [$point[0] + $position[0], $point[1] + $position[1], $point[2] + $position[2]],
                                 $rotated,
                             ),
                             $position,
@@ -111,18 +117,7 @@ final class BeaconScanner extends Task
         $rotations = [];
 
         foreach ([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] as $order) {
-            foreach (
-                [
-                    [1, 1, 1],
-                    [1, 1, -1],
-                    [1, -1, 1],
-                    [1, -1, -1],
-                    [-1, 1, 1],
-                    [-1, 1, -1],
-                    [-1, -1, 1],
-                    [-1, -1, -1],
-                ] as $signs
-            ) {
+            foreach ([[1, 1, 1], [1, 1, -1], [1, -1, 1], [1, -1, -1], [-1, 1, 1], [-1, 1, -1], [-1, -1, 1], [-1, -1, -1]] as $signs) {
                 $inversions  = ($order[0] > $order[1] ? 1 : 0) + ($order[0] > $order[2] ? 1 : 0) + ($order[1] > $order[2] ? 1 : 0);
                 $determinant = ($inversions % 2 === 0 ? 1 : -1) * $signs[0] * $signs[1] * $signs[2];
 

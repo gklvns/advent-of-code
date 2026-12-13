@@ -15,20 +15,27 @@ final class GrovePositioningSystem extends Task
     private const int   LONG_ROUNDS    = 10;
     private const array OFFSETS        = [1000, 2000, 3000];
 
-    public static function run(string $file): void
-    {
-        $numbers = array_map(intval(...), File::lines($file));
-
-        self::result(self::sumCoordinates($numbers, self::SHORT_ROUNDS));
-        self::result(
-            self::sumCoordinates(array_map(static fn (int $number): int => $number * self::DECRYPTION_KEY, $numbers),
-                self::LONG_ROUNDS),
-        );
-    }
-
     public static function day(): int
     {
         return 20;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(intval(...), File::lines($file));
+    }
+
+    protected static function partOne(array $numbers): int
+    {
+        return self::sumCoordinates($numbers, self::SHORT_ROUNDS);
+    }
+
+    protected static function partTwo(array $numbers): int
+    {
+        return self::sumCoordinates(
+            array_map(static fn (int $number): int => $number * self::DECRYPTION_KEY, $numbers),
+            self::LONG_ROUNDS,
+        );
     }
 
     private static function sumCoordinates(array $numbers, int $rounds): int

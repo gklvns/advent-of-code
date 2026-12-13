@@ -11,18 +11,21 @@ final class Aplenty extends Task
 {
     private const int MAXIMUM = 4000;
 
-    private static array $workflows = [];
-
-    public static function run(string $file): void
+    public static function day(): int
     {
-        [$workflows, $parts] = preg_split('/\R\R/', trim(File::contents($file)));
+        return 19;
+    }
 
-        self::$workflows = [];
+    protected static function parse(string $file): array
+    {
+        [$workflowLines, $partLines] = preg_split('/\R\R/', trim(File::contents($file)));
 
-        foreach (preg_split('/\R/', $workflows) as $line) {
+        $workflows = [];
+
+        foreach (preg_split('/\R/', $workflowLines) as $line) {
             preg_match('/^(\w+){(.*)}$/', trim($line), $matches);
 
-            self::$workflows[$matches[1]] = array_map(
+            $workflows[$matches[1]] = array_map(
                 static function (string $rule): array {
                     if (!str_contains($rule, ':')) {
                         return [null, null, null, $rule];
@@ -36,36 +39,45 @@ final class Aplenty extends Task
             );
         }
 
-        $sum = 0;
+        $parts = [];
 
-        foreach (preg_split('/\R/', $parts) as $line) {
+        foreach (preg_split('/\R/', $partLines) as $line) {
             preg_match_all('/(\w)=(\d+)/', $line, $matches);
 
-            $part = array_combine($matches[1], array_map(intval(...), $matches[2]));
+            $parts[] = array_combine($matches[1], array_map(intval(...), $matches[2]));
+        }
 
-            if (self::isAccepted($part)) {
+        return [$workflows, $parts];
+    }
+
+    protected static function partOne(array $system): int
+    {
+        [$workflows, $parts] = $system;
+
+        $sum = 0;
+
+        foreach ($parts as $part) {
+            if (self::isAccepted($workflows, $part)) {
                 $sum += array_sum($part);
             }
         }
 
-        self::result($sum);
-
-        $ranges = array_fill_keys(['x', 'm', 'a', 's'], [1, self::MAXIMUM]);
-
-        self::result(self::countCombinations('in', $ranges));
+        return $sum;
     }
 
-    public static function day(): int
+    protected static function partTwo(array $system): int
     {
-        return 19;
+        [$workflows] = $system;
+
+        return self::countCombinations($workflows, 'in', array_fill_keys(['x', 'm', 'a', 's'], [1, self::MAXIMUM]));
     }
 
-    private static function isAccepted(array $part): bool
+    private static function isAccepted(array $workflows, array $part): bool
     {
         $workflow = 'in';
 
         while ($workflow !== 'A' && $workflow !== 'R') {
-            foreach (self::$workflows[$workflow] as [$category, $operator, $value, $target]) {
+            foreach ($workflows[$workflow] as [$category, $operator, $value, $target]) {
                 if ($category === null || ($operator === '<' ? $part[$category] < $value : $part[$category] > $value)) {
                     $workflow = $target;
 
@@ -77,7 +89,7 @@ final class Aplenty extends Task
         return $workflow === 'A';
     }
 
-    private static function countCombinations(string $workflow, array $ranges): int
+    private static function countCombinations(array $workflows, string $workflow, array $ranges): int
     {
         if ($workflow === 'R') {
             return 0;
@@ -89,9 +101,9 @@ final class Aplenty extends Task
 
         $total = 0;
 
-        foreach (self::$workflows[$workflow] as [$category, $operator, $value, $target]) {
+        foreach ($workflows[$workflow] as [$category, $operator, $value, $target]) {
             if ($category === null) {
-                return $total + self::countCombinations($target, $ranges);
+                return $total + self::countCombinations($workflows, $target, $ranges);
             }
 
             [$low, $high] = $ranges[$category];
@@ -101,7 +113,7 @@ final class Aplenty extends Task
                 : [[max($low, $value + 1), $high], [$low, min($high, $value)]];
 
             if ($matching[0] <= $matching[1]) {
-                $total += self::countCombinations($target, [...$ranges, $category => $matching]);
+                $total += self::countCombinations($workflows, $target, [...$ranges, $category => $matching]);
             }
 
             if ($remaining[0] > $remaining[1]) {

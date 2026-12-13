@@ -12,11 +12,12 @@ final class ProboscideaVolcanium extends Task
     private const int ALONE_MINUTES    = 30;
     private const int TOGETHER_MINUTES = 26;
 
-    private static array $flows     = [];
-    private static array $distances = [];
-    private static array $best      = [];
+    public static function day(): int
+    {
+        return 16;
+    }
 
-    public static function run(string $file): void
+    protected static function parse(string $file): array
     {
         $rates   = [];
         $tunnels = [];
@@ -29,44 +30,54 @@ final class ProboscideaVolcanium extends Task
         }
 
         $useful = array_keys(array_filter($rates));
-
-        self::$flows = [];
+        $flows  = [];
 
         foreach ($useful as $index => $valve) {
-            self::$flows[$index] = $rates[$valve];
+            $flows[$index] = $rates[$valve];
         }
 
-        $sources = ['AA' => 'AA'] + $useful;
-
-        self::$distances = [];
+        $sources   = ['AA' => 'AA'] + $useful;
+        $distances = [];
 
         foreach ($sources as $key => $from) {
-            $distances = [$from => 0];
-            $queue     = [$from];
+            $reached = [$from => 0];
+            $queue   = [$from];
 
             for ($i = 0; $i < count($queue); $i++) {
                 foreach ($tunnels[$queue[$i]] as $next) {
-                    if (!isset($distances[$next])) {
-                        $distances[$next] = $distances[$queue[$i]] + 1;
-                        $queue[]          = $next;
+                    if (!isset($reached[$next])) {
+                        $reached[$next] = $reached[$queue[$i]] + 1;
+                        $queue[]        = $next;
                     }
                 }
             }
 
             foreach ($useful as $index => $to) {
-                self::$distances[$key][$index] = $distances[$to];
+                $distances[$key][$index] = $reached[$to];
             }
         }
 
-        self::$best = [];
-        self::explore('AA', self::ALONE_MINUTES, 0, 0);
+        return [$flows, $distances];
+    }
 
-        self::result(max(self::$best));
+    protected static function partOne(array $volcano): int
+    {
+        [$flows, $distances] = $volcano;
 
-        self::$best = [];
-        self::explore('AA', self::TOGETHER_MINUTES, 0, 0);
+        $best = [];
 
-        $useful = self::$best;
+        self::explore($flows, $distances, $best, 'AA', self::ALONE_MINUTES, 0, 0);
+
+        return max($best);
+    }
+
+    protected static function partTwo(array $volcano): int
+    {
+        [$flows, $distances] = $volcano;
+
+        $useful = [];
+
+        self::explore($flows, $distances, $useful, 'AA', self::TOGETHER_MINUTES, 0, 0);
 
         arsort($useful);
 
@@ -89,27 +100,22 @@ final class ProboscideaVolcanium extends Task
             }
         }
 
-        self::result($best);
+        return $best;
     }
 
-    public static function day(): int
+    private static function explore(array $flows, array $distances, array &$best, string|int $valve, int $minutes, int $opened, int $pressure): void
     {
-        return 16;
-    }
+        $best[$opened] = max($best[$opened] ?? 0, $pressure);
 
-    private static function explore(string|int $valve, int $minutes, int $opened, int $pressure): void
-    {
-        self::$best[$opened] = max(self::$best[$opened] ?? 0, $pressure);
-
-        foreach (self::$flows as $index => $flow) {
+        foreach ($flows as $index => $flow) {
             if (($opened & (1 << $index)) !== 0) {
                 continue;
             }
 
-            $remaining = $minutes - self::$distances[$valve][$index] - 1;
+            $remaining = $minutes - $distances[$valve][$index] - 1;
 
             if ($remaining > 0) {
-                self::explore($index, $remaining, $opened | (1 << $index), $pressure + $remaining * $flow);
+                self::explore($flows, $distances, $best, $index, $remaining, $opened | (1 << $index), $pressure + $remaining * $flow);
             }
         }
     }

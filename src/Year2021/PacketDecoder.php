@@ -11,7 +11,12 @@ final class PacketDecoder extends Task
 {
     private const int LITERAL = 4;
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 16;
+    }
+
+    protected static function parse(string $file): string
     {
         $bits = '';
 
@@ -19,30 +24,38 @@ final class PacketDecoder extends Task
             $bits .= str_pad(base_convert($digit, 16, 2), 4, '0', STR_PAD_LEFT);
         }
 
+        return $bits;
+    }
+
+    protected static function partOne(string $bits): int
+    {
         $versions = 0;
         $position = 0;
-        $value    = self::parse($bits, $position, $versions);
 
-        self::result($versions);
-        self::result($value);
+        self::decode($bits, $position, $versions);
+
+        return $versions;
     }
 
-    public static function day(): int
+    protected static function partTwo(string $bits): int
     {
-        return 16;
+        $versions = 0;
+        $position = 0;
+
+        return self::decode($bits, $position, $versions);
     }
 
-    private static function parse(string $bits, int &$position, int &$versions): int
+    private static function decode(string $bits, int &$position, int &$versions): int
     {
         $versions += (int) bindec(substr($bits, $position, 3));
-        $type     = (int) bindec(substr($bits, $position + 3, 3));
+        $type      = (int) bindec(substr($bits, $position + 3, 3));
         $position += 6;
 
         if ($type === self::LITERAL) {
             $number = '';
 
             do {
-                $group    = substr($bits, $position, 5);
+                $group     = substr($bits, $position, 5);
                 $number   .= substr($group, 1);
                 $position += 5;
             } while ($group[0] === '1');
@@ -53,19 +66,19 @@ final class PacketDecoder extends Task
         $values = [];
 
         if ($bits[$position++] === '0') {
-            $length   = (int) bindec(substr($bits, $position, 15));
+            $length    = (int) bindec(substr($bits, $position, 15));
             $position += 15;
-            $end      = $position + $length;
+            $end       = $position + $length;
 
             while ($position < $end) {
-                $values[] = self::parse($bits, $position, $versions);
+                $values[] = self::decode($bits, $position, $versions);
             }
         } else {
-            $count    = (int) bindec(substr($bits, $position, 11));
+            $count     = (int) bindec(substr($bits, $position, 11));
             $position += 11;
 
             for ($i = 0; $i < $count; $i++) {
-                $values[] = self::parse($bits, $position, $versions);
+                $values[] = self::decode($bits, $position, $versions);
             }
         }
 

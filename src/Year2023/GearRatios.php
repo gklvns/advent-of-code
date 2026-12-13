@@ -9,10 +9,33 @@ use Gklvns\AdventOfCode\Task;
 
 final class GearRatios extends Task
 {
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $grid = array_map(trim(...), File::lines($file));
+        return 3;
+    }
 
+    protected static function parse(string $file): array
+    {
+        return array_map(trim(...), File::lines($file));
+    }
+
+    protected static function partOne(array $grid): int
+    {
+        return self::scan($grid)[0];
+    }
+
+    protected static function partTwo(array $grid): int
+    {
+        return array_sum(
+            array_map(
+                static fn (array $numbers): int => count($numbers) === 2 ? $numbers[0] * $numbers[1] : 0,
+                self::scan($grid)[1],
+            ),
+        );
+    }
+
+    private static function scan(array $grid): array
+    {
         $sum   = 0;
         $gears = [];
 
@@ -42,19 +65,6 @@ final class GearRatios extends Task
             }
         }
 
-        self::result($sum);
-        self::result(
-            array_sum(
-                array_map(
-                    static fn (array $numbers): int => count($numbers) === 2 ? $numbers[0] * $numbers[1] : 0,
-                    $gears,
-                ),
-            ),
-        );
-    }
-
-    public static function day(): int
-    {
-        return 3;
+        return [$sum, $gears];
     }
 }

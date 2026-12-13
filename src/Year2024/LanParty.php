@@ -9,81 +9,81 @@ use Gklvns\AdventOfCode\Task;
 
 final class LanParty extends Task
 {
-    private static array $links   = [];
-    private static array $largest = [];
-
-    public static function run(string $file): void
-    {
-        self::$links   = [];
-        self::$largest = [];
-
-        foreach (File::lines($file) as $line) {
-            [$a, $b] = explode('-', trim($line));
-
-            self::$links[$a][$b] = true;
-            self::$links[$b][$a] = true;
-        }
-
-        self::countHistorianTriples();
-        self::findLargestParty();
-    }
-
     public static function day(): int
     {
         return 23;
     }
 
-    private static function countHistorianTriples(): void
+    protected static function parse(string $file): array
+    {
+        $links = [];
+
+        foreach (File::lines($file) as $line) {
+            [$a, $b] = explode('-', trim($line));
+
+            $links[$a][$b] = true;
+            $links[$b][$a] = true;
+        }
+
+        return $links;
+    }
+
+    protected static function partOne(array $links): int
     {
         $count = 0;
 
-        foreach (self::$links as $a => $neighbours) {
+        foreach ($links as $a => $neighbours) {
             foreach (array_keys($neighbours) as $b) {
                 if ($b <= $a) {
                     continue;
                 }
 
                 foreach (array_keys($neighbours) as $c) {
-                    if ($c > $b && isset(self::$links[$b][$c]) && ($a[0] === 't' || $b[0] === 't' || $c[0] === 't')) {
+                    if ($c > $b && isset($links[$b][$c]) && ($a[0] === 't' || $b[0] === 't' || $c[0] === 't')) {
                         $count++;
                     }
                 }
             }
         }
 
-        self::result($count);
+        return $count;
     }
 
-    private static function findLargestParty(): void
+    protected static function partTwo(array $links): string
     {
-        self::expand([], array_keys(self::$links), []);
+        $largest = self::largestParty($links, [], array_keys($links), []);
 
-        sort(self::$largest);
+        sort($largest);
 
-        self::result(implode(',', self::$largest));
+        return implode(',', $largest);
     }
 
-    private static function expand(array $party, array $candidates, array $excluded): void
+    private static function largestParty(array $links, array $party, array $candidates, array $excluded): array
     {
-        if ($candidates === [] && $excluded === []) {
-            if (count($party) > count(self::$largest)) {
-                self::$largest = $party;
-            }
-
-            return;
+        if ($candidates === []) {
+            return $excluded === [] ? $party : [];
         }
 
-        foreach ($candidates as $computer) {
-            $neighbours = self::$links[$computer];
+        $largest = [];
 
-            self::expand(
+        foreach ($candidates as $computer) {
+            $neighbours = $links[$computer];
+
+            $found = self::largestParty(
+                $links,
                 [...$party, $computer],
                 array_values(array_filter($candidates, static fn (string $other): bool => isset($neighbours[$other]))),
                 array_values(array_filter($excluded, static fn (string $other): bool => isset($neighbours[$other]))),
             );
 
+            if (count($found) > count($largest)) {
+                $largest = $found;
+            }
+
             $candidates = array_values(array_diff($candidates, [$computer]));
             $excluded[] = $computer;
         }
+
+        return $largest;
     }
 }

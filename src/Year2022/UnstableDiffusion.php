@@ -22,7 +22,12 @@ final class UnstableDiffusion extends Task
         [[-1, 1], [0, 1], [1, 1], [0, 1]],
     ];
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 23;
+    }
+
+    protected static function parse(string $file): array
     {
         $elves = [];
 
@@ -33,6 +38,23 @@ final class UnstableDiffusion extends Task
                 }
             }
         }
+
+        return $elves;
+    }
+
+    protected static function partOne(array $elves): ?int
+    {
+        return self::spread($elves)[0];
+    }
+
+    protected static function partTwo(array $elves): int
+    {
+        return self::spread($elves)[1];
+    }
+
+    private static function spread(array $elves): array
+    {
+        $emptyTiles = null;
 
         for ($round = 0; ; $round++) {
             $proposals = [];
@@ -49,16 +71,13 @@ final class UnstableDiffusion extends Task
                 for ($i = 0; $i < 4; $i++) {
                     [$a, $b, $c, $move] = self::PROPOSALS[($round + $i) % 4];
 
-                    if (isset($elves[self::key($y + $a[0], $x + $a[1])]) || isset(
-                            $elves[self::key(
-                                $y + $b[0],
-                                $x + $b[1],
-                            )],
-                        ) || isset($elves[self::key($y + $c[0], $x + $c[1])])) {
+                    if (isset($elves[self::key($y + $a[0], $x + $a[1])])
+                        || isset($elves[self::key($y + $b[0], $x + $b[1])])
+                        || isset($elves[self::key($y + $c[0], $x + $c[1])])) {
                         continue;
                     }
 
-                    $target = self::key($y + $move[0], $x + $move[1]);
+                    $target          = self::key($y + $move[0], $x + $move[1]);
                     $proposals[$key] = [$target, $y + $move[0], $x + $move[1]];
                     $counts[$target] = ($counts[$target] ?? 0) + 1;
 
@@ -81,20 +100,13 @@ final class UnstableDiffusion extends Task
                 $ys = array_column($elves, 0);
                 $xs = array_column($elves, 1);
 
-                self::result((max($ys) - min($ys) + 1) * (max($xs) - min($xs) + 1) - count($elves));
+                $emptyTiles = (max($ys) - min($ys) + 1) * (max($xs) - min($xs) + 1) - count($elves);
             }
 
             if (!$moved) {
-                self::result($round + 1);
-
-                return;
+                return [$emptyTiles, $round + 1];
             }
         }
-    }
-
-    public static function day(): int
-    {
-        return 23;
     }
 
     private static function key(int $y, int $x): int

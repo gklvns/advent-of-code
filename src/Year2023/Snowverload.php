@@ -11,7 +11,12 @@ final class Snowverload extends Task
 {
     private const int CUT_SIZE = 3;
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 25;
+    }
+
+    protected static function parse(string $file): array
     {
         $graph = [];
 
@@ -24,6 +29,11 @@ final class Snowverload extends Task
             }
         }
 
+        return $graph;
+    }
+
+    protected static function partOne(array $graph): ?int
+    {
         $nodes  = array_keys($graph);
         $source = $nodes[0];
 
@@ -38,16 +48,11 @@ final class Snowverload extends Task
             if ($flow === self::CUT_SIZE) {
                 $size = count(self::reachable($capacity, $source));
 
-                self::result($size * (count($nodes) - $size));
-
-                return;
+                return $size * (count($nodes) - $size);
             }
         }
-    }
 
-    public static function day(): int
-    {
-        return 25;
+        return null;
     }
 
     private static function augment(array &$capacity, string $source, string $target): bool

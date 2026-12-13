@@ -12,57 +12,66 @@ final class PulsePropagation extends Task
 {
     private const int PRESSES = 1000;
 
-    private static array $types   = [];
-    private static array $targets = [];
-    private static array $sources = [];
-    private static array $flips   = [];
-    private static array $memory  = [];
-
-    public static function run(string $file): void
+    public static function day(): int
     {
-        self::$types   = [];
-        self::$targets = [];
-        self::$sources = [];
+        return 20;
+    }
+
+    protected static function parse(string $file): array
+    {
+        $types   = [];
+        $targets = [];
+        $sources = [];
 
         foreach (File::lines($file) as $line) {
-            [$name, $targets] = explode(' -> ', trim($line));
+            [$name, $destinations] = explode(' -> ', trim($line));
 
             $type = in_array($name[0], ['%', '&'], true) ? $name[0] : 'b';
             $name = $type === 'b' ? $name : substr($name, 1);
 
-            self::$types[$name]   = $type;
-            self::$targets[$name] = explode(', ', $targets);
+            $types[$name]   = $type;
+            $targets[$name] = explode(', ', $destinations);
 
-            foreach (self::$targets[$name] as $target) {
-                self::$sources[$target][] = $name;
+            foreach ($targets[$name] as $target) {
+                $sources[$target][] = $name;
             }
         }
 
-        self::reset();
+        return [$types, $targets, $sources];
+    }
 
-        $low  = 0;
-        $high = 0;
+    protected static function partOne(array $network): int
+    {
+        [$types, $targets, $sources] = $network;
+
+        $state = self::initialState($types, $sources);
+        $low   = 0;
+        $high  = 0;
 
         for ($press = 0; $press < self::PRESSES; $press++) {
-            [$pressLow, $pressHigh] = self::press(static fn (string $from, string $to, bool $pulse): null => null);
+            [$pressLow, $pressHigh] = self::press($types, $targets, $state, static fn (string $from, string $to, bool $pulse): null => null);
 
             $low  += $pressLow;
             $high += $pressHigh;
         }
 
-        self::result($low * $high);
+        return $low * $high;
+    }
 
-        if (!isset(self::$sources['rx'])) {
-            return;
+    protected static function partTwo(array $network): ?int
+    {
+        [$types, $targets, $sources] = $network;
+
+        if (!isset($sources['rx'])) {
+            return null;
         }
 
-        $feeder = self::$sources['rx'][0];
+        $feeder = $sources['rx'][0];
         $cycles = [];
+        $state  = self::initialState($types, $sources);
 
-        self::reset();
-
-        for ($press = 1; count($cycles) < count(self::$sources[$feeder]); $press++) {
-            self::press(static function (string $from, string $to, bool $pulse) use ($feeder, $press, &$cycles): null {
+        for ($press = 1; count($cycles) < count($sources[$feeder]); $press++) {
+            self::press($types, $targets, $state, static function (string $from, string $to, bool $pulse) use ($feeder, $press, &$cycles): null {
                 if ($pulse && $to === $feeder && !isset($cycles[$from])) {
                     $cycles[$from] = $press;
                 }
@@ -71,29 +80,26 @@ final class PulsePropagation extends Task
             });
         }
 
-        self::result(array_reduce($cycles, Math::lcm(...), 1));
+        return array_reduce($cycles, Math::lcm(...), 1);
     }
 
-    public static function day(): int
+    private static function initialState(array $types, array $sources): array
     {
-        return 20;
-    }
+        $flips  = [];
+        $memory = [];
 
-    private static function reset(): void
-    {
-        self::$flips  = [];
-        self::$memory = [];
-
-        foreach (self::$types as $name => $type) {
-            self::$flips[$name] = false;
+        foreach ($types as $name => $type) {
+            $flips[$name] = false;
 
             if ($type === '&') {
-                self::$memory[$name] = array_fill_keys(self::$sources[$name] ?? [], false);
+                $memory[$name] = array_fill_keys($sources[$name] ?? [], false);
             }
         }
+
+        return ['flips' => $flips, 'memory' => $memory];
     }
 
-    private static function press(callable $observe): array
+    private static function press(array $types, array $targets, array &$state, callable $observe): array
     {
         $low   = 0;
         $high  = 0;
@@ -106,10 +112,10 @@ final class PulsePropagation extends Task
 
             $observe($from, $to, $pulse);
 
-            $output = match (self::$types[$to] ?? null) {
+            $output = match ($types[$to] ?? null) {
                 'b' => $pulse,
-                '%' => $pulse ? null : (self::$flips[$to] = !self::$flips[$to]),
-                '&' => self::updateMemory($from, $to, $pulse),
+                '%' => $pulse ? null : ($state['flips'][$to] = !$state['flips'][$to]),
+                '&' => self::updateMemory($state, $from, $to, $pulse),
                 default => null,
             };
 
@@ -117,7 +123,7 @@ final class PulsePropagation extends Task
                 continue;
             }
 
-            foreach (self::$targets[$to] as $target) {
+            foreach ($targets[$to] as $target) {
                 $queue[] = [$to, $target, $output];
             }
         }
@@ -125,10 +131,10 @@ final class PulsePropagation extends Task
         return [$low, $high];
     }
 
-    private static function updateMemory(string $from, string $to, bool $pulse): bool
+    private static function updateMemory(array &$state, string $from, string $to, bool $pulse): bool
     {
-        self::$memory[$to][$from] = $pulse;
+        $state['memory'][$to][$from] = $pulse;
 
-        return in_array(false, self::$memory[$to], true);
+        return in_array(false, $state['memory'][$to], true);
     }
 }

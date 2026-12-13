@@ -13,28 +13,33 @@ final class ClawContraption extends Task
     private const int A_PRICE = 3;
     private const int B_PRICE = 1;
 
-    private static array $machines = [];
-
-    public static function run(string $file): void
-    {
-        preg_match_all('/\d+/', File::contents($file), $matches);
-
-        self::$machines = array_chunk(array_map(intval(...), $matches[0]), 6);
-
-        self::sumTokens(0);
-        self::sumTokens(self::OFFSET);
-    }
-
     public static function day(): int
     {
         return 13;
     }
 
-    private static function sumTokens(int $offset): void
+    protected static function parse(string $file): array
+    {
+        preg_match_all('/\d+/', File::contents($file), $matches);
+
+        return array_chunk(array_map(intval(...), $matches[0]), 6);
+    }
+
+    protected static function partOne(array $machines): int
+    {
+        return self::sumTokens($machines, 0);
+    }
+
+    protected static function partTwo(array $machines): int
+    {
+        return self::sumTokens($machines, self::OFFSET);
+    }
+
+    private static function sumTokens(array $machines, int $offset): int
     {
         $tokens = 0;
 
-        foreach (self::$machines as [$ax, $ay, $bx, $by, $px, $py]) {
+        foreach ($machines as [$ax, $ay, $bx, $by, $px, $py]) {
             $px += $offset;
             $py += $offset;
 
@@ -59,6 +64,6 @@ final class ClawContraption extends Task
             }
         }
 
-        self::result($tokens);
+        return $tokens;
     }
 }

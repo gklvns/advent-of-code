@@ -11,81 +11,63 @@ final class CrossedWires extends Task
 {
     private const int SWAPPED_WIRES = 8;
 
-    private static array $values = [];
-    private static array $gates  = [];
-
-    public static function run(string $file): void
-    {
-        self::$values = [];
-        self::$gates  = [];
-
-        foreach (File::lines($file) as $line) {
-            if (str_contains($line, ':')) {
-                [$wire, $value] = explode(': ', trim($line));
-
-                self::$values[$wire] = (int) $value;
-            } else {
-                [$a, $operation, $b, , $output] = explode(' ', trim($line));
-
-                self::$gates[$output] = [$a, $operation, $b];
-            }
-        }
-
-        self::readOutput();
-        self::findSwappedWires();
-    }
-
     public static function day(): int
     {
         return 24;
     }
 
-    private static function readOutput(): void
+    protected static function parse(string $file): array
     {
-        $outputs = array_filter(array_keys(self::$gates), static fn (string $wire): bool => $wire[0] === 'z');
+        $values = [];
+        $gates  = [];
+
+        foreach (File::lines($file) as $line) {
+            if (str_contains($line, ':')) {
+                [$wire, $value] = explode(': ', trim($line));
+
+                $values[$wire] = (int) $value;
+            } else {
+                [$a, $operation, $b, , $output] = explode(' ', trim($line));
+
+                $gates[$output] = [$a, $operation, $b];
+            }
+        }
+
+        return [$values, $gates];
+    }
+
+    protected static function partOne(array $circuit): int
+    {
+        [$values, $gates] = $circuit;
+
+        $outputs = array_filter(array_keys($gates), static fn (string $wire): bool => $wire[0] === 'z');
 
         rsort($outputs);
 
         $number = 0;
 
         foreach ($outputs as $wire) {
-            $number = ($number << 1) | self::evaluate($wire);
+            $number = ($number << 1) | self::evaluate($wire, $values, $gates);
         }
 
-        self::result($number);
+        return $number;
     }
 
-    private static function evaluate(string $wire): int
+    protected static function partTwo(array $circuit): ?string
     {
-        if (isset(self::$values[$wire])) {
-            return self::$values[$wire];
-        }
+        [, $gates] = $circuit;
 
-        [$a, $operation, $b] = self::$gates[$wire];
-
-        $a = self::evaluate($a);
-        $b = self::evaluate($b);
-
-        return self::$values[$wire] = match ($operation) {
-            'AND' => $a & $b,
-            'OR' => $a | $b,
-            default => $a ^ $b,
-        };
-    }
-
-    private static function findSwappedWires(): void
-    {
-        $last      = max(array_filter(array_keys(self::$gates), static fn (string $wire): bool => $wire[0] === 'z'));
+        $last      = max(array_filter(array_keys($gates), static fn (string $wire): bool => $wire[0] === 'z'));
         $consumers = [];
 
-        foreach (self::$gates as [$a, $operation, $b]) {
+        foreach ($gates as [$a, $operation, $b]) {
             $consumers[$a][] = $operation;
             $consumers[$b][] = $operation;
         }
 
         $wrong = [];
 
-        foreach (self::$gates as $output => [$a, $operation, $b]) {
+        foreach ($gates as $output => [$a, $operation, $b]) {
             $fromInputs = in_array($a[0], ['x', 'y'], true);
             $first      = $fromInputs && substr($a, 1) === '00';
 
@@ -103,10 +85,30 @@ final class CrossedWires extends Task
             }
         }
 
-        if (count($wrong) === self::SWAPPED_WIRES) {
-            sort($wrong);
-
-            self::result(implode(',', $wrong));
+        if (count($wrong) !== self::SWAPPED_WIRES) {
+            return null;
         }
+
+        sort($wrong);
+
+        return implode(',', $wrong);
+    }
+
+    private static function evaluate(string $wire, array &$values, array $gates): int
+    {
+        if (isset($values[$wire])) {
+            return $values[$wire];
+        }
+
+        [$a, $operation, $b] = $gates[$wire];
+
+        $a = self::evaluate($a, $values, $gates);
+        $b = self::evaluate($b, $values, $gates);
+
+        return $values[$wire] = match ($operation) {
+            'AND' => $a & $b,
+            'OR' => $a | $b,
+            default => $a ^ $b,
+        };
     }
 }

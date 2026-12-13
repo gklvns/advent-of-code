@@ -11,34 +11,36 @@ final class RucksackReorganization extends Task
 {
     private const int GROUP_SIZE = 3;
 
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $rucksacks = array_map(trim(...), File::lines($file));
+        return 3;
+    }
 
-        self::result(
-            array_sum(
-                array_map(
-                    static fn (string $rucksack): int => self::priority(
-                        self::common(str_split($rucksack, strlen($rucksack) / 2)),
-                    ),
-                    $rucksacks,
-                ),
-            ),
-        );
+    protected static function parse(string $file): array
+    {
+        return array_map(trim(...), File::lines($file));
+    }
 
-        self::result(
-            array_sum(
-                array_map(
-                    static fn (array $group): int => self::priority(self::common($group)),
-                    array_chunk($rucksacks, self::GROUP_SIZE),
+    protected static function partOne(array $rucksacks): int
+    {
+        return array_sum(
+            array_map(
+                static fn (string $rucksack): int => self::priority(
+                    self::common(str_split($rucksack, strlen($rucksack) / 2)),
                 ),
+                $rucksacks,
             ),
         );
     }
 
-    public static function day(): int
+    protected static function partTwo(array $rucksacks): int
     {
-        return 3;
+        return array_sum(
+            array_map(
+                static fn (array $group): int => self::priority(self::common($group)),
+                array_chunk($rucksacks, self::GROUP_SIZE),
+            ),
+        );
     }
 
     private static function common(array $items): string

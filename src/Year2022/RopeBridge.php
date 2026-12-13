@@ -14,20 +14,27 @@ final class RopeBridge extends Task
     private const int SHORT_ROPE = 2;
     private const int LONG_ROPE  = 10;
 
-    public static function run(string $file): void
-    {
-        $moves = array_map(
-            static fn (string $line): array => [self::STEPS[$line[0]], (int) substr($line, 2)],
-            File::lines($file),
-        );
-
-        self::result(self::countTailPositions($moves, self::SHORT_ROPE));
-        self::result(self::countTailPositions($moves, self::LONG_ROPE));
-    }
-
     public static function day(): int
     {
         return 9;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
+            static fn (string $line): array => [self::STEPS[$line[0]], (int) substr($line, 2)],
+            File::lines($file),
+        );
+    }
+
+    protected static function partOne(array $moves): int
+    {
+        return self::countTailPositions($moves, self::SHORT_ROPE);
+    }
+
+    protected static function partTwo(array $moves): int
+    {
+        return self::countTailPositions($moves, self::LONG_ROPE);
     }
 
     private static function countTailPositions(array $moves, int $length): int

@@ -14,9 +14,28 @@ final class ReindeerMaze extends Task
 
     private const int TURN_COST = 1000;
 
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $grid  = array_map(trim(...), File::lines($file));
+        return 16;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(trim(...), File::lines($file));
+    }
+
+    protected static function partOne(array $grid): int
+    {
+        return self::explore($grid)[0];
+    }
+
+    protected static function partTwo(array $grid): int
+    {
+        return self::explore($grid)[1];
+    }
+
+    private static function explore(array $grid): array
+    {
         $width = strlen($grid[0]);
 
         foreach ($grid as $y => $row) {
@@ -77,8 +96,6 @@ final class ReindeerMaze extends Task
 
         $best = min(array_map(static fn (int $d): int => $costs[$end * 4 + $d] ?? PHP_INT_MAX, range(0, 3)));
 
-        self::result($best);
-
         $stack = [];
 
         foreach (range(0, 3) as $d) {
@@ -105,11 +122,6 @@ final class ReindeerMaze extends Task
             }
         }
 
-        self::result(count($tiles));
-    }
-
-    public static function day(): int
-    {
-        return 16;
+        return [$best, count($tiles)];
     }
 }

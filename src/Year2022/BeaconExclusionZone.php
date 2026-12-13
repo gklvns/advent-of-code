@@ -16,9 +16,14 @@ final class BeaconExclusionZone extends Task
     private const int INPUT_LIMIT     = 4000000;
     private const int FREQUENCY       = 4000000;
 
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $sensors = array_map(
+        return 15;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
             static function (string $line): array {
                 preg_match_all('/-?\d+/', $line, $matches);
 
@@ -28,23 +33,18 @@ final class BeaconExclusionZone extends Task
             },
             File::lines($file),
         );
-
-        $isExample = count($sensors) === self::EXAMPLE_SENSORS;
-        $row       = $isExample ? self::EXAMPLE_ROW : self::INPUT_ROW;
-        $limit     = $isExample ? self::EXAMPLE_LIMIT : self::INPUT_LIMIT;
-
-        self::result(self::countExcluded($sensors, $row));
-
-        $position = self::findBeacon($sensors, $limit);
-
-        if ($position !== null) {
-            self::result($position[0] * self::FREQUENCY + $position[1]);
-        }
     }
 
-    public static function day(): int
+    protected static function partOne(array $sensors): int
     {
-        return 15;
+        return self::countExcluded($sensors, count($sensors) === self::EXAMPLE_SENSORS ? self::EXAMPLE_ROW : self::INPUT_ROW);
+    }
+
+    protected static function partTwo(array $sensors): ?int
+    {
+        $position = self::findBeacon($sensors, count($sensors) === self::EXAMPLE_SENSORS ? self::EXAMPLE_LIMIT : self::INPUT_LIMIT);
+
+        return $position === null ? null : $position[0] * self::FREQUENCY + $position[1];
     }
 
     private static function countExcluded(array $sensors, int $row): int

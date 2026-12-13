@@ -21,17 +21,24 @@ final class PyroclasticFlow extends Task
     private const int LONG_COUNT  = 1000000000000;
     private const int SURFACE     = 40;
 
-    public static function run(string $file): void
-    {
-        $jets = trim(File::contents($file));
-
-        self::result(self::height($jets, self::SHORT_COUNT));
-        self::result(self::height($jets, self::LONG_COUNT));
-    }
-
     public static function day(): int
     {
         return 17;
+    }
+
+    protected static function parse(string $file): string
+    {
+        return trim(File::contents($file));
+    }
+
+    protected static function partOne(string $jets): int
+    {
+        return self::height($jets, self::SHORT_COUNT);
+    }
+
+    protected static function partTwo(string $jets): int
+    {
+        return self::height($jets, self::LONG_COUNT);
     }
 
     private static function height(string $jets, int $count): int
@@ -83,14 +90,14 @@ final class PyroclasticFlow extends Task
 
             if ($skipped === 0 && $height >= self::SURFACE) {
                 $key = ($dropped % 5) . '|' . $jet . '|' . implode(
-                        ',',
-                        array_slice($chamber, $height - self::SURFACE, self::SURFACE),
-                    );
+                    ',',
+                    array_slice($chamber, $height - self::SURFACE, self::SURFACE),
+                );
 
                 if (isset($seen[$key])) {
                     [$previousDropped, $previousHeight] = $seen[$key];
 
-                    $cycle = $dropped - $previousDropped;
+                    $cycle   = $dropped - $previousDropped;
                     $repeats = intdiv($count - $dropped - 1, $cycle);
 
                     $skipped = $repeats * ($height - $previousHeight);

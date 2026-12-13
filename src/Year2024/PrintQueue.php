@@ -9,13 +9,15 @@ use Gklvns\AdventOfCode\Task;
 
 final class PrintQueue extends Task
 {
-    private static array $before  = [];
-    private static array $updates = [];
-
-    public static function run(string $file): void
+    public static function day(): int
     {
-        self::$before  = [];
-        self::$updates = [];
+        return 5;
+    }
+
+    protected static function parse(string $file): array
+    {
+        $before  = [];
+        $updates = [];
 
         foreach (File::lines($file) as $line) {
             $line = trim($line);
@@ -23,40 +25,46 @@ final class PrintQueue extends Task
             if (str_contains($line, '|')) {
                 [$first, $second] = array_map(intval(...), explode('|', $line));
 
-                self::$before[$first][$second] = true;
+                $before[$first][$second] = true;
             } else {
-                self::$updates[] = array_map(intval(...), explode(',', $line));
+                $updates[] = array_map(intval(...), explode(',', $line));
             }
         }
 
-        self::sumMiddlePages(true);
-        self::sumMiddlePages(false);
+        return [$before, $updates];
     }
 
-    public static function day(): int
+    protected static function partOne(array $input): int
     {
-        return 5;
+        return self::sumMiddlePages($input, true);
     }
 
-    private static function sumMiddlePages(bool $ordered): void
+    protected static function partTwo(array $input): int
     {
+        return self::sumMiddlePages($input, false);
+    }
+
+    private static function sumMiddlePages(array $input, bool $ordered): int
+    {
+        [$before, $updates] = $input;
+
         $sum = 0;
 
-        foreach (self::$updates as $update) {
+        foreach ($updates as $update) {
             $sorted = $update;
 
-            usort($sorted, self::compare(...));
+            usort($sorted, static fn (int $a, int $b): int => self::compare($before, $a, $b));
 
             if (($sorted === $update) === $ordered) {
                 $sum += $sorted[intdiv(count($sorted), 2)];
             }
         }
 
-        self::result($sum);
+        return $sum;
     }
 
-    private static function compare(int $a, int $b): int
+    private static function compare(array $before, int $a, int $b): int
     {
-        return isset(self::$before[$a][$b]) ? -1 : (isset(self::$before[$b][$a]) ? 1 : 0);
+        return isset($before[$a][$b]) ? -1 : (isset($before[$b][$a]) ? 1 : 0);
     }
 }

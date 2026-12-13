@@ -13,35 +13,37 @@ final class NotEnoughMinerals extends Task
     private const int LONG_MINUTES  = 32;
     private const int LONG_LIMIT    = 3;
 
-    private static int $best = 0;
+    public static function day(): int
+    {
+        return 19;
+    }
 
-    public static function run(string $file): void
+    protected static function parse(string $file): array
     {
         preg_match_all('/\d+/', File::contents($file), $matches);
 
-        $blueprints = array_chunk(array_map(intval(...), $matches[0]), 7);
+        return array_chunk(array_map(intval(...), $matches[0]), 7);
+    }
 
+    protected static function partOne(array $blueprints): int
+    {
         $quality = 0;
 
         foreach ($blueprints as $blueprint) {
             $quality += $blueprint[0] * self::maximumGeodes($blueprint, self::SHORT_MINUTES);
         }
 
-        self::result($quality);
-
-        self::result(
-            array_product(
-                array_map(
-                    static fn (array $blueprint): int => self::maximumGeodes($blueprint, self::LONG_MINUTES),
-                    array_slice($blueprints, 0, self::LONG_LIMIT),
-                ),
-            ),
-        );
+        return $quality;
     }
 
-    public static function day(): int
+    protected static function partTwo(array $blueprints): int
     {
-        return 19;
+        return array_product(
+            array_map(
+                static fn (array $blueprint): int => self::maximumGeodes($blueprint, self::LONG_MINUTES),
+                array_slice($blueprints, 0, self::LONG_LIMIT),
+            ),
+        );
     }
 
     private static function maximumGeodes(array $blueprint, int $minutes): int
@@ -56,18 +58,18 @@ final class NotEnoughMinerals extends Task
         ];
 
         $limits = [max($oreOre, $clayOre, $obsidianOre, $geodeOre), $obsidianClay, $geodeObsidian];
+        $best   = 0;
 
-        self::$best = 0;
-        self::search($costs, $limits, $minutes, [1, 0, 0, 0], [0, 0, 0, 0]);
+        self::search($costs, $limits, $best, $minutes, [1, 0, 0, 0], [0, 0, 0, 0]);
 
-        return self::$best;
+        return $best;
     }
 
-    private static function search(array $costs, array $limits, int $minutes, array $robots, array $stock): void
+    private static function search(array $costs, array $limits, int &$best, int $minutes, array $robots, array $stock): void
     {
-        self::$best = max(self::$best, $stock[3] + $robots[3] * $minutes);
+        $best = max($best, $stock[3] + $robots[3] * $minutes);
 
-        if ($stock[3] + $robots[3] * $minutes + intdiv($minutes * ($minutes - 1), 2) <= self::$best) {
+        if ($stock[3] + $robots[3] * $minutes + intdiv($minutes * ($minutes - 1), 2) <= $best) {
             return;
         }
 
@@ -105,7 +107,7 @@ final class NotEnoughMinerals extends Task
             $nextRobots        = $robots;
             $nextRobots[$type] = $robots[$type] + 1;
 
-            self::search($costs, $limits, $remaining, $nextRobots, $nextStock);
+            self::search($costs, $limits, $best, $remaining, $nextRobots, $nextStock);
         }
     }
 }

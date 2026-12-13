@@ -13,7 +13,12 @@ final class NoSpaceLeftOnDevice extends Task
     private const int DISK_SIZE       = 70000000;
     private const int REQUIRED_SPACE  = 30000000;
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 7;
+    }
+
+    protected static function parse(string $file): array
     {
         $sizes = ['/' => 0];
         $path  = [];
@@ -39,14 +44,18 @@ final class NoSpaceLeftOnDevice extends Task
             }
         }
 
-        $needed = self::REQUIRED_SPACE - (self::DISK_SIZE - $sizes['/']);
-
-        self::result(array_sum(array_filter($sizes, static fn (int $size): bool => $size <= self::SMALL_DIRECTORY)));
-        self::result(min(array_filter($sizes, static fn (int $size): bool => $size >= $needed)));
+        return $sizes;
     }
 
-    public static function day(): int
+    protected static function partOne(array $sizes): int
     {
-        return 7;
+        return array_sum(array_filter($sizes, static fn (int $size): bool => $size <= self::SMALL_DIRECTORY));
+    }
+
+    protected static function partTwo(array $sizes): int
+    {
+        $needed = self::REQUIRED_SPACE - (self::DISK_SIZE - $sizes['/']);
+
+        return min(array_filter($sizes, static fn (int $size): bool => $size >= $needed));
     }
 }

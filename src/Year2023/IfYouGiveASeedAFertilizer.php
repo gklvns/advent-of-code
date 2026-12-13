@@ -9,7 +9,12 @@ use Gklvns\AdventOfCode\Task;
 
 final class IfYouGiveASeedAFertilizer extends Task
 {
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 5;
+    }
+
+    protected static function parse(string $file): array
     {
         $sections = preg_split('/\R\R/', trim(File::contents($file)));
         $seeds    = array_map(intval(...), preg_split('/\s+/', trim(substr(array_shift($sections), 6))));
@@ -22,20 +27,27 @@ final class IfYouGiveASeedAFertilizer extends Task
             $sections,
         );
 
-        self::result(self::lowestLocation(array_map(static fn (int $seed): array => [$seed, $seed], $seeds), $maps));
-        self::result(
-            self::lowestLocation(
-                array_map(static fn (array $pair): array => [$pair[0], $pair[0] + $pair[1] - 1],
-                    array_chunk($seeds, 2),
-                ),
-                $maps,
-            ),
-        );
+        return [$seeds, $maps];
     }
 
-    public static function day(): int
+    protected static function partOne(array $almanac): int
     {
-        return 5;
+        [$seeds, $maps] = $almanac;
+
+        return self::lowestLocation(array_map(static fn (int $seed): array => [$seed, $seed], $seeds), $maps);
+    }
+
+    protected static function partTwo(array $almanac): int
+    {
+        [$seeds, $maps] = $almanac;
+
+        return self::lowestLocation(
+            array_map(
+                static fn (array $pair): array => [$pair[0], $pair[0] + $pair[1] - 1],
+                array_chunk($seeds, 2),
+            ),
+            $maps,
+        );
     }
 
     private static function lowestLocation(array $ranges, array $maps): int

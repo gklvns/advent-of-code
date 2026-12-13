@@ -11,10 +11,14 @@ final class RegolithReservoir extends Task
 {
     private const int SOURCE_X = 500;
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 14;
+    }
+
+    protected static function parse(string $file): array
     {
         $blocked = [];
-        $lowest  = 0;
 
         foreach (File::lines($file) as $line) {
             preg_match_all('/(\d+),(\d+)/', $line, $matches, PREG_SET_ORDER);
@@ -26,16 +30,31 @@ final class RegolithReservoir extends Task
                 for ($x = min($x1, $x2); $x <= max($x1, $x2); $x++) {
                     for ($y = min($y1, $y2); $y <= max($y1, $y2); $y++) {
                         $blocked["$x,$y"] = true;
-                        $lowest           = max($lowest, $y);
                     }
                 }
             }
         }
 
-        $floor = $lowest + 1;
-        $path  = [[self::SOURCE_X, 0]];
-        $count = 0;
-        $abyss = null;
+        return $blocked;
+    }
+
+    protected static function partOne(array $blocked): int
+    {
+        return self::pour($blocked)[0];
+    }
+
+    protected static function partTwo(array $blocked): int
+    {
+        return self::pour($blocked)[1];
+    }
+
+    private static function pour(array $blocked): array
+    {
+        $lowest = max(array_map(static fn (string $cell): int => (int) explode(',', $cell)[1], array_keys($blocked)));
+        $floor  = $lowest + 1;
+        $path   = [[self::SOURCE_X, 0]];
+        $count  = 0;
+        $abyss  = null;
 
         while ($path !== []) {
             [$x, $y] = end($path);
@@ -68,12 +87,6 @@ final class RegolithReservoir extends Task
             array_pop($path);
         }
 
-        self::result($abyss);
-        self::result($count);
-    }
-
-    public static function day(): int
-    {
-        return 14;
+        return [$abyss, $count];
     }
 }

@@ -13,16 +13,19 @@ final class FullOfHotAir extends Task
 
     private const string SYMBOLS = '012=-';
 
-    public static function run(string $file): void
-    {
-        $sum = array_sum(array_map(self::decode(...), File::lines($file)));
-
-        self::result(self::encode($sum));
-    }
-
     public static function day(): int
     {
         return 25;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return File::lines($file);
+    }
+
+    protected static function partOne(array $numbers): string
+    {
+        return self::encode(array_sum(array_map(self::decode(...), $numbers)));
     }
 
     private static function decode(string $snafu): int

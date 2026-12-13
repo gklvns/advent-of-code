@@ -11,10 +11,14 @@ final class CubeConundrum extends Task
 {
     private const array LIMITS = ['red' => 12, 'green' => 13, 'blue' => 14];
 
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $possible = 0;
-        $power    = 0;
+        return 2;
+    }
+
+    protected static function parse(string $file): array
+    {
+        $games = [];
 
         foreach (File::lines($file) as $line) {
             preg_match('/^Game (\d+):/', $line, $game);
@@ -26,19 +30,28 @@ final class CubeConundrum extends Task
                 $maximums[$color] = max($maximums[$color], (int) $count);
             }
 
+            $games[(int) $game[1]] = $maximums;
+        }
+
+        return $games;
+    }
+
+    protected static function partOne(array $games): int
+    {
+        $possible = 0;
+
+        foreach ($games as $id => $maximums) {
             $possible += array_all(
                 self::LIMITS,
                 static fn (int $limit, string $color): bool => $maximums[$color] <= $limit,
-            ) ? (int) $game[1] : 0;
-            $power    += array_product($maximums);
+            ) ? $id : 0;
         }
 
-        self::result($possible);
-        self::result($power);
+        return $possible;
     }
 
-    public static function day(): int
+    protected static function partTwo(array $games): int
     {
-        return 2;
+        return array_sum(array_map(array_product(...), $games));
     }
 }

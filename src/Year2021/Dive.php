@@ -9,40 +9,60 @@ use Gklvns\AdventOfCode\Task;
 
 final class Dive extends Task
 {
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 2;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
+            static function (string $line): array {
+                [$command, $units] = explode(' ', trim($line));
+
+                return [$command, (int) $units];
+            },
+            File::lines($file),
+        );
+    }
+
+    protected static function partOne(array $commands): int
+    {
+        $position = 0;
+        $depth    = 0;
+
+        foreach ($commands as [$command, $units]) {
+            match ($command) {
+                'forward' => $position += $units,
+                'down' => $depth += $units,
+                'up' => $depth -= $units,
+            };
+        }
+
+        return $position * $depth;
+    }
+
+    protected static function partTwo(array $commands): int
     {
         $position = 0;
         $depth    = 0;
         $aim      = 0;
-        $aimDepth = 0;
 
-        foreach (File::lines($file) as $line) {
-            [$command, $units] = explode(' ', trim($line));
-
-            $units = (int) $units;
-
+        foreach ($commands as [$command, $units]) {
             switch ($command) {
                 case 'forward':
                     $position += $units;
-                    $aimDepth += $aim * $units;
+                    $depth    += $aim * $units;
                     break;
                 case 'down':
-                    $depth += $units;
-                    $aim   += $units;
+                    $aim += $units;
                     break;
                 case 'up':
-                    $depth -= $units;
-                    $aim   -= $units;
+                    $aim -= $units;
                     break;
             }
         }
 
-        self::result($position * $depth);
-        self::result($position * $aimDepth);
-    }
-
-    public static function day(): int
-    {
-        return 2;
+        return $position * $depth;
     }
 }

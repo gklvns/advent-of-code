@@ -11,29 +11,34 @@ final class MullItOver extends Task
 {
     private const string INSTRUCTION = '/mul\((\d{1,3}),(\d{1,3})\)|do\(\)|don\'t\(\)/';
 
-    private static array $instructions = [];
-
-    public static function run(string $file): void
-    {
-        preg_match_all(self::INSTRUCTION, File::contents($file), $matches, PREG_SET_ORDER);
-
-        self::$instructions = $matches;
-
-        self::sumProducts(false);
-        self::sumProducts(true);
-    }
-
     public static function day(): int
     {
         return 3;
     }
 
-    private static function sumProducts(bool $conditional): void
+    protected static function parse(string $file): array
+    {
+        preg_match_all(self::INSTRUCTION, File::contents($file), $matches, PREG_SET_ORDER);
+
+        return $matches;
+    }
+
+    protected static function partOne(array $instructions): int
+    {
+        return self::sumProducts($instructions, false);
+    }
+
+    protected static function partTwo(array $instructions): int
+    {
+        return self::sumProducts($instructions, true);
+    }
+
+    private static function sumProducts(array $instructions, bool $conditional): int
     {
         $sum     = 0;
         $enabled = true;
 
-        foreach (self::$instructions as $match) {
+        foreach ($instructions as $match) {
             match ($match[0]) {
                 'do()' => $enabled = true,
                 "don't()" => $enabled = !$conditional,
@@ -41,6 +46,6 @@ final class MullItOver extends Task
             };
         }
 
-        self::result($sum);
+        return $sum;
     }
 }

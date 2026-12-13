@@ -12,35 +12,43 @@ final class CosmicExpansion extends Task
     private const int SHORT_EXPANSION = 2;
     private const int LONG_EXPANSION  = 1000000;
 
-    private static array $rows    = [];
-    private static array $columns = [];
-
-    public static function run(string $file): void
-    {
-        self::$rows    = [];
-        self::$columns = [];
-
-        foreach (File::lines($file) as $y => $line) {
-            foreach (str_split(trim($line)) as $x => $char) {
-                if ($char === '#') {
-                    self::$rows[]    = $y;
-                    self::$columns[] = $x;
-                }
-            }
-        }
-
-        self::sumDistances(self::SHORT_EXPANSION);
-        self::sumDistances(self::LONG_EXPANSION);
-    }
-
     public static function day(): int
     {
         return 11;
     }
 
-    private static function sumDistances(int $expansion): void
+    protected static function parse(string $file): array
     {
-        self::result(self::sumAxis(self::$rows, $expansion) + self::sumAxis(self::$columns, $expansion));
+        $rows    = [];
+        $columns = [];
+
+        foreach (File::lines($file) as $y => $line) {
+            foreach (str_split(trim($line)) as $x => $char) {
+                if ($char === '#') {
+                    $rows[]    = $y;
+                    $columns[] = $x;
+                }
+            }
+        }
+
+        return [$rows, $columns];
+    }
+
+    protected static function partOne(array $galaxies): int
+    {
+        return self::sumDistances($galaxies, self::SHORT_EXPANSION);
+    }
+
+    protected static function partTwo(array $galaxies): int
+    {
+        return self::sumDistances($galaxies, self::LONG_EXPANSION);
+    }
+
+    private static function sumDistances(array $galaxies, int $expansion): int
+    {
+        [$rows, $columns] = $galaxies;
+
+        return self::sumAxis($rows, $expansion) + self::sumAxis($columns, $expansion);
     }
 
     private static function sumAxis(array $positions, int $expansion): int

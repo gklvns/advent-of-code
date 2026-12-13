@@ -12,12 +12,16 @@ final class ExtendedPolymerization extends Task
     private const int SHORT_STEPS = 10;
     private const int LONG_STEPS  = 40;
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 14;
+    }
+
+    protected static function parse(string $file): array
     {
         [$template, $rules] = preg_split('/\R\R/', trim(File::contents($file)));
 
-        $template = trim($template);
-        $inserts  = [];
+        $inserts = [];
 
         foreach (preg_split('/\R/', $rules) as $line) {
             [$pair, $element] = explode(' -> ', trim($line));
@@ -25,17 +29,23 @@ final class ExtendedPolymerization extends Task
             $inserts[$pair] = $element;
         }
 
-        self::result(self::spread($template, $inserts, self::SHORT_STEPS));
-        self::result(self::spread($template, $inserts, self::LONG_STEPS));
+        return [trim($template), $inserts];
     }
 
-    public static function day(): int
+    protected static function partOne(array $polymer): int
     {
-        return 14;
+        return self::spread($polymer, self::SHORT_STEPS);
     }
 
-    private static function spread(string $template, array $inserts, int $steps): int
+    protected static function partTwo(array $polymer): int
     {
+        return self::spread($polymer, self::LONG_STEPS);
+    }
+
+    private static function spread(array $polymer, int $steps): int
+    {
+        [$template, $inserts] = $polymer;
+
         $pairs = [];
 
         for ($i = 0, $length = strlen($template) - 1; $i < $length; $i++) {

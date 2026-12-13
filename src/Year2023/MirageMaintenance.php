@@ -9,25 +9,27 @@ use Gklvns\AdventOfCode\Task;
 
 final class MirageMaintenance extends Task
 {
-    public static function run(string $file): void
-    {
-        $next     = 0;
-        $previous = 0;
-
-        foreach (File::lines($file) as $line) {
-            $values = array_map(intval(...), preg_split('/\s+/', trim($line)));
-
-            $next     += self::extrapolate($values);
-            $previous += self::extrapolate(array_reverse($values));
-        }
-
-        self::result($next);
-        self::result($previous);
-    }
-
     public static function day(): int
     {
         return 9;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
+            static fn (string $line): array => array_map(intval(...), preg_split('/\s+/', trim($line))),
+            File::lines($file),
+        );
+    }
+
+    protected static function partOne(array $histories): int
+    {
+        return array_sum(array_map(self::extrapolate(...), $histories));
+    }
+
+    protected static function partTwo(array $histories): int
+    {
+        return array_sum(array_map(static fn (array $values): int => self::extrapolate(array_reverse($values)), $histories));
     }
 
     private static function extrapolate(array $values): int
@@ -36,9 +38,11 @@ final class MirageMaintenance extends Task
 
         while (array_any($values, static fn (int $value): bool => $value !== 0)) {
             $sum    += end($values);
-            $values = array_map(static fn (int $a, int $b): int => $b - $a,
+            $values = array_map(
+                static fn (int $a, int $b): int => $b - $a,
                 array_slice($values, 0, -1),
-                array_slice($values, 1));
+                array_slice($values, 1),
+            );
         }
 
         return $sum;

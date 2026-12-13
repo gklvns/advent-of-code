@@ -11,26 +11,31 @@ final class Trebuchet extends Task
 {
     private const array WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
-    private static array $lines = [];
-
-    public static function run(string $file): void
-    {
-        self::$lines = array_map(trim(...), File::lines($file));
-
-        self::sumCalibrationValues('/\d/');
-        self::sumCalibrationValues('/(?=(\d|' . implode('|', self::WORDS) . '))/');
-    }
-
     public static function day(): int
     {
         return 1;
     }
 
-    private static function sumCalibrationValues(string $pattern): void
+    protected static function parse(string $file): array
+    {
+        return array_map(trim(...), File::lines($file));
+    }
+
+    protected static function partOne(array $lines): int
+    {
+        return self::sumCalibrationValues($lines, '/\d/');
+    }
+
+    protected static function partTwo(array $lines): int
+    {
+        return self::sumCalibrationValues($lines, '/(?=(\d|' . implode('|', self::WORDS) . '))/');
+    }
+
+    private static function sumCalibrationValues(array $lines, string $pattern): int
     {
         $sum = 0;
 
-        foreach (self::$lines as $line) {
+        foreach ($lines as $line) {
             preg_match_all($pattern, $line, $matches);
 
             $tokens = $matches[1] ?? $matches[0];
@@ -42,7 +47,7 @@ final class Trebuchet extends Task
             $sum += self::digit(reset($tokens)) * 10 + self::digit(end($tokens));
         }
 
-        self::result($sum);
+        return $sum;
     }
 
     private static function digit(string $token): int

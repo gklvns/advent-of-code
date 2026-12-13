@@ -16,55 +16,63 @@ final class RamRun extends Task
     private const int INPUT_SIZE    = 71;
     private const int INPUT_BYTES   = 1024;
 
-    private static array $bytes = [];
-    private static int   $size  = 0;
-
-    public static function run(string $file): void
-    {
-        self::$bytes = array_map(
-            static fn (string $line): array => array_map(intval(...), explode(',', trim($line))),
-            File::lines($file),
-        );
-
-        $isExample  = max(array_merge(...self::$bytes)) < self::EXAMPLE_SIZE;
-        self::$size = $isExample ? self::EXAMPLE_SIZE : self::INPUT_SIZE;
-
-        self::result(self::shortestPath($isExample ? self::EXAMPLE_BYTES : self::INPUT_BYTES));
-        self::findBlockingByte();
-    }
-
     public static function day(): int
     {
         return 18;
     }
 
-    private static function findBlockingByte(): void
+    protected static function parse(string $file): array
     {
+        $bytes = array_map(
+            static fn (string $line): array => array_map(intval(...), explode(',', trim($line))),
+            File::lines($file),
+        );
+
+        $isExample = max(array_merge(...$bytes)) < self::EXAMPLE_SIZE;
+
+        return [
+            $bytes,
+            $isExample ? self::EXAMPLE_SIZE : self::INPUT_SIZE,
+            $isExample ? self::EXAMPLE_BYTES : self::INPUT_BYTES,
+        ];
+    }
+
+    protected static function partOne(array $memory): ?int
+    {
+        [$bytes, $size, $initial] = $memory;
+
+        return self::shortestPath($bytes, $size, $initial);
+    }
+
+    protected static function partTwo(array $memory): string
+    {
+        [$bytes, $size] = $memory;
+
         $low  = 0;
-        $high = count(self::$bytes);
+        $high = count($bytes);
 
         while ($low < $high) {
             $middle = intdiv($low + $high, 2);
 
-            if (self::shortestPath($middle + 1) === null) {
+            if (self::shortestPath($bytes, $size, $middle + 1) === null) {
                 $high = $middle;
             } else {
                 $low = $middle + 1;
             }
         }
 
-        self::result(implode(',', self::$bytes[$low]));
+        return implode(',', $bytes[$low]);
     }
 
-    private static function shortestPath(int $fallen): ?int
+    private static function shortestPath(array $bytes, int $size, int $fallen): ?int
     {
         $blocked = [];
 
-        foreach (array_slice(self::$bytes, 0, $fallen) as [$x, $y]) {
-            $blocked[$y * self::$size + $x] = true;
+        foreach (array_slice($bytes, 0, $fallen) as [$x, $y]) {
+            $blocked[$y * $size + $x] = true;
         }
 
-        $goal    = self::$size - 1;
+        $goal    = $size - 1;
         $queue   = [[0, 0, 0]];
         $visited = [0 => true];
 
@@ -78,9 +86,9 @@ final class RamRun extends Task
             foreach (self::DIRECTIONS as [$dy, $dx]) {
                 $nx   = $x + $dx;
                 $ny   = $y + $dy;
-                $cell = $ny * self::$size + $nx;
+                $cell = $ny * $size + $nx;
 
-                if ($nx < 0 || $ny < 0 || $nx >= self::$size || $ny >= self::$size || isset($blocked[$cell]) || isset($visited[$cell])) {
+                if ($nx < 0 || $ny < 0 || $nx >= $size || $ny >= $size || isset($blocked[$cell]) || isset($visited[$cell])) {
                     continue;
                 }
 

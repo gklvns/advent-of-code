@@ -15,15 +15,39 @@ final class SyntaxScoring extends Task
 
     private const array COMPLETION_POINTS = ['(' => 1, '[' => 2, '{' => 3, '<' => 4];
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 10;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(trim(...), File::lines($file));
+    }
+
+    protected static function partOne(array $lines): int
+    {
+        return self::score($lines)[0];
+    }
+
+    protected static function partTwo(array $lines): int
+    {
+        $completions = self::score($lines)[1];
+
+        sort($completions);
+
+        return $completions[intdiv(count($completions), 2)];
+    }
+
+    private static function score(array $lines): array
     {
         $errors      = 0;
         $completions = [];
 
-        foreach (File::lines($file) as $line) {
+        foreach ($lines as $line) {
             $stack = [];
 
-            foreach (str_split(trim($line)) as $char) {
+            foreach (str_split($line) as $char) {
                 if (!isset(self::PAIRS[$char])) {
                     $stack[] = $char;
 
@@ -46,14 +70,6 @@ final class SyntaxScoring extends Task
             $completions[] = $score;
         }
 
-        sort($completions);
-
-        self::result($errors);
-        self::result($completions[intdiv(count($completions), 2)]);
-    }
-
-    public static function day(): int
-    {
-        return 10;
+        return [$errors, $completions];
     }
 }

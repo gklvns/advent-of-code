@@ -16,34 +16,36 @@ final class StepCounter extends Task
     private const int LONG_STEPS    = 26501365;
     private const int INPUT_SIZE    = 131;
 
-    private static array $grid = [];
-
-    public static function run(string $file): void
+    public static function day(): int
     {
-        self::$grid = array_map(trim(...), File::lines($file));
+        return 21;
+    }
 
-        $size  = count(self::$grid);
-        $start = [0, 0];
+    protected static function parse(string $file): array
+    {
+        return array_map(trim(...), File::lines($file));
+    }
 
-        foreach (self::$grid as $y => $row) {
-            if (($x = strpos($row, 'S')) !== false) {
-                $start = [$y, $x];
-            }
-        }
+    protected static function partOne(array $grid): int
+    {
+        $size = count($grid);
 
-        self::result(
-            self::countReachable(
-                self::distances($start, false, $size),
-                $size === self::INPUT_SIZE ? self::SHORT_STEPS : self::EXAMPLE_STEPS,
-            ),
+        return self::countReachable(
+            self::distances($grid, self::start($grid), false, $size),
+            $size === self::INPUT_SIZE ? self::SHORT_STEPS : self::EXAMPLE_STEPS,
         );
+    }
+
+    protected static function partTwo(array $grid): ?int
+    {
+        $size = count($grid);
 
         if ($size !== self::INPUT_SIZE) {
-            return;
+            return null;
         }
 
         $half      = intdiv($size, 2);
-        $distances = self::distances($start, true, $half + 2 * $size);
+        $distances = self::distances($grid, self::start($grid), true, $half + 2 * $size);
         $samples   = array_map(
             static fn (int $n): int => self::countReachable($distances, $half + $n * $size),
             [0, 1, 2],
@@ -53,17 +55,25 @@ final class StepCounter extends Task
         $a = intdiv($samples[2] - 2 * $samples[1] + $samples[0], 2);
         $b = $samples[1] - $samples[0] - $a;
 
-        self::result($a * $n * $n + $b * $n + $samples[0]);
+        return $a * $n * $n + $b * $n + $samples[0];
     }
 
-    public static function day(): int
+    private static function start(array $grid): array
     {
-        return 21;
+        $start = [0, 0];
+
+        foreach ($grid as $y => $row) {
+            if (($x = strpos($row, 'S')) !== false) {
+                $start = [$y, $x];
+            }
+        }
+
+        return $start;
     }
 
-    private static function distances(array $start, bool $infinite, int $limit): array
+    private static function distances(array $grid, array $start, bool $infinite, int $limit): array
     {
-        $size      = count(self::$grid);
+        $size      = count($grid);
         $distances = [$start[0] . ',' . $start[1] => 0];
         $queue     = [$start];
         $steps     = [0];
@@ -83,7 +93,7 @@ final class StepCounter extends Task
                     continue;
                 }
 
-                if (self::$grid[(($ny % $size) + $size) % $size][(($nx % $size) + $size) % $size] === '#' || isset($distances["$ny,$nx"])) {
+                if ($grid[(($ny % $size) + $size) % $size][(($nx % $size) + $size) % $size] === '#' || isset($distances["$ny,$nx"])) {
                     continue;
                 }
 

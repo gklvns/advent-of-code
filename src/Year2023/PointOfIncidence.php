@@ -11,23 +11,30 @@ final class PointOfIncidence extends Task
 {
     private const int ROW_WEIGHT = 100;
 
-    public static function run(string $file): void
-    {
-        $patterns = array_map(
-            static fn (string $block): array => array_map(trim(...), preg_split('/\R/', trim($block))),
-            preg_split('/\R\R/', trim(File::contents($file))),
-        );
-
-        self::summarize($patterns, 0);
-        self::summarize($patterns, 1);
-    }
-
     public static function day(): int
     {
         return 13;
     }
 
-    private static function summarize(array $patterns, int $smudges): void
+    protected static function parse(string $file): array
+    {
+        return array_map(
+            static fn (string $block): array => array_map(trim(...), preg_split('/\R/', trim($block))),
+            preg_split('/\R\R/', trim(File::contents($file))),
+        );
+    }
+
+    protected static function partOne(array $patterns): int
+    {
+        return self::summarize($patterns, 0);
+    }
+
+    protected static function partTwo(array $patterns): int
+    {
+        return self::summarize($patterns, 1);
+    }
+
+    private static function summarize(array $patterns, int $smudges): int
     {
         $sum = 0;
 
@@ -40,7 +47,7 @@ final class PointOfIncidence extends Task
             $sum += self::ROW_WEIGHT * self::findReflection($rows, $smudges) + self::findReflection($columns, $smudges);
         }
 
-        self::result($sum);
+        return $sum;
     }
 
     private static function findReflection(array $lines, int $smudges): int

@@ -9,7 +9,12 @@ use Gklvns\AdventOfCode\Task;
 
 final class SupplyStacks extends Task
 {
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 5;
+    }
+
+    protected static function parse(string $file): array
     {
         [$drawing, $procedure] = preg_split('/\R\R/', rtrim(File::contents($file)));
 
@@ -38,17 +43,23 @@ final class SupplyStacks extends Task
             $moves[] = array_map(intval(...), $matches[0]);
         }
 
-        self::result(self::rearrange($stacks, $moves, true));
-        self::result(self::rearrange($stacks, $moves, false));
+        return [$stacks, $moves];
     }
 
-    public static function day(): int
+    protected static function partOne(array $input): string
     {
-        return 5;
+        return self::rearrange($input, true);
     }
 
-    private static function rearrange(array $stacks, array $moves, bool $reverse): string
+    protected static function partTwo(array $input): string
     {
+        return self::rearrange($input, false);
+    }
+
+    private static function rearrange(array $input, bool $reverse): string
+    {
+        [$stacks, $moves] = $input;
+
         foreach ($moves as [$count, $from, $to]) {
             $crates = array_splice($stacks[$from], -$count);
 

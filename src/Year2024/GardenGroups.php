@@ -11,41 +11,45 @@ final class GardenGroups extends Task
 {
     private const array DIRECTIONS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 
-    private static array $grid = [];
-
-    public static function run(string $file): void
-    {
-        self::$grid = array_map(static fn (string $line): array => str_split(trim($line)), File::lines($file));
-
-        $seen  = [];
-        $fence = 0;
-        $bulk  = 0;
-
-        foreach (self::$grid as $y => $row) {
-            foreach (array_keys($row) as $x) {
-                if (isset($seen[$y][$x])) {
-                    continue;
-                }
-
-                [$area, $perimeter, $sides] = self::measure($y, $x, $seen);
-
-                $fence += $area * $perimeter;
-                $bulk  += $area * $sides;
-            }
-        }
-
-        self::result($fence);
-        self::result($bulk);
-    }
-
     public static function day(): int
     {
         return 12;
     }
 
-    private static function measure(int $startY, int $startX, array &$seen): array
+    protected static function parse(string $file): array
     {
-        $plant     = self::$grid[$startY][$startX];
+        return array_map(static fn (string $line): array => str_split(trim($line)), File::lines($file));
+    }
+
+    protected static function partOne(array $grid): int
+    {
+        return array_sum(array_map(static fn (array $region): int => $region[0] * $region[1], self::regions($grid)));
+    }
+
+    protected static function partTwo(array $grid): int
+    {
+        return array_sum(array_map(static fn (array $region): int => $region[0] * $region[2], self::regions($grid)));
+    }
+
+    private static function regions(array $grid): array
+    {
+        $seen    = [];
+        $regions = [];
+
+        foreach ($grid as $y => $row) {
+            foreach (array_keys($row) as $x) {
+                if (!isset($seen[$y][$x])) {
+                    $regions[] = self::measure($grid, $y, $x, $seen);
+                }
+            }
+        }
+
+        return $regions;
+    }
+
+    private static function measure(array $grid, int $startY, int $startX, array &$seen): array
+    {
+        $plant     = $grid[$startY][$startX];
         $queue     = [[$startY, $startX]];
         $area      = 0;
         $perimeter = 0;
@@ -62,7 +66,7 @@ final class GardenGroups extends Task
                 $ny = $y + $dy;
                 $nx = $x + $dx;
 
-                if (self::plantAt($ny, $nx) !== $plant) {
+                if (self::plantAt($grid, $ny, $nx) !== $plant) {
                     $perimeter++;
                 } elseif (!isset($seen[$ny][$nx])) {
                     $seen[$ny][$nx] = true;
@@ -71,9 +75,9 @@ final class GardenGroups extends Task
 
                 [$ey, $ex] = self::DIRECTIONS[($i + 1) % 4];
 
-                $side     = self::plantAt($ny, $nx) === $plant;
-                $adjacent = self::plantAt($y + $ey, $x + $ex) === $plant;
-                $diagonal = self::plantAt($ny + $ey, $nx + $ex) === $plant;
+                $side     = self::plantAt($grid, $ny, $nx) === $plant;
+                $adjacent = self::plantAt($grid, $y + $ey, $x + $ex) === $plant;
+                $diagonal = self::plantAt($grid, $ny + $ey, $nx + $ex) === $plant;
 
                 if (!$side && !$adjacent || $side && $adjacent && !$diagonal) {
                     $corners++;
@@ -84,8 +88,8 @@ final class GardenGroups extends Task
         return [$area, $perimeter, $corners];
     }
 
-    private static function plantAt(int $y, int $x): ?string
+    private static function plantAt(array $grid, int $y, int $x): ?string
     {
-        return self::$grid[$y][$x] ?? null;
+        return $grid[$y][$x] ?? null;
     }
 }

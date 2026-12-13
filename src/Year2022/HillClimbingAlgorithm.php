@@ -11,7 +11,12 @@ final class HillClimbingAlgorithm extends Task
 {
     private const array DIRECTIONS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 12;
+    }
+
+    protected static function parse(string $file): array
     {
         $heights = [];
         $start   = null;
@@ -36,6 +41,23 @@ final class HillClimbingAlgorithm extends Task
                 }
             }
         }
+
+        return [$heights, $start, $end];
+    }
+
+    protected static function partOne(array $map): int
+    {
+        return self::descend($map)[0];
+    }
+
+    protected static function partTwo(array $map): int
+    {
+        return self::descend($map)[1];
+    }
+
+    private static function descend(array $map): array
+    {
+        [$heights, $start, $end] = $map;
 
         $distances = [$end[0] . ',' . $end[1] => 0];
         $queue     = [$end];
@@ -63,12 +85,6 @@ final class HillClimbingAlgorithm extends Task
             }
         }
 
-        self::result($distances[$start[0] . ',' . $start[1]]);
-        self::result($nearest);
-    }
-
-    public static function day(): int
-    {
-        return 12;
+        return [$distances[$start[0] . ',' . $start[1]], $nearest];
     }
 }

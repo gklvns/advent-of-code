@@ -11,12 +11,24 @@ final class LensLibrary extends Task
 {
     private const int BOXES = 256;
 
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $steps = explode(',', preg_replace('/\s+/', '', File::contents($file)));
-        $boxes = array_fill(0, self::BOXES, []);
+        return 15;
+    }
 
-        self::result(array_sum(array_map(self::hash(...), $steps)));
+    protected static function parse(string $file): array
+    {
+        return explode(',', preg_replace('/\s+/', '', File::contents($file)));
+    }
+
+    protected static function partOne(array $steps): int
+    {
+        return array_sum(array_map(self::hash(...), $steps));
+    }
+
+    protected static function partTwo(array $steps): int
+    {
+        $boxes = array_fill(0, self::BOXES, []);
 
         foreach ($steps as $step) {
             preg_match('/^(\w+)([=-])(\d*)$/', $step, $matches);
@@ -40,12 +52,7 @@ final class LensLibrary extends Task
             }
         }
 
-        self::result($power);
-    }
-
-    public static function day(): int
-    {
-        return 15;
+        return $power;
     }
 
     private static function hash(string $text): int

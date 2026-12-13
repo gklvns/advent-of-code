@@ -11,39 +11,42 @@ final class TheFloorWillBeLava extends Task
 {
     private const array DIRECTIONS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 
-    private static array $grid = [];
-
-    public static function run(string $file): void
-    {
-        self::$grid = array_map(trim(...), File::lines($file));
-
-        $height = count(self::$grid);
-        $width  = strlen(self::$grid[0]);
-
-        self::result(self::energize(0, 0, 1));
-
-        $best = 0;
-
-        for ($y = 0; $y < $height; $y++) {
-            $best = max($best, self::energize($y, 0, 1), self::energize($y, $width - 1, 3));
-        }
-
-        for ($x = 0; $x < $width; $x++) {
-            $best = max($best, self::energize(0, $x, 2), self::energize($height - 1, $x, 0));
-        }
-
-        self::result($best);
-    }
-
     public static function day(): int
     {
         return 16;
     }
 
-    private static function energize(int $startY, int $startX, int $startDirection): int
+    protected static function parse(string $file): array
     {
-        $height  = count(self::$grid);
-        $width   = strlen(self::$grid[0]);
+        return array_map(trim(...), File::lines($file));
+    }
+
+    protected static function partOne(array $grid): int
+    {
+        return self::energize($grid, 0, 0, 1);
+    }
+
+    protected static function partTwo(array $grid): int
+    {
+        $height = count($grid);
+        $width  = strlen($grid[0]);
+        $best   = 0;
+
+        for ($y = 0; $y < $height; $y++) {
+            $best = max($best, self::energize($grid, $y, 0, 1), self::energize($grid, $y, $width - 1, 3));
+        }
+
+        for ($x = 0; $x < $width; $x++) {
+            $best = max($best, self::energize($grid, 0, $x, 2), self::energize($grid, $height - 1, $x, 0));
+        }
+
+        return $best;
+    }
+
+    private static function energize(array $grid, int $startY, int $startX, int $startDirection): int
+    {
+        $height  = count($grid);
+        $width   = strlen($grid[0]);
         $queue   = [[$startY, $startX, $startDirection]];
         $visited = [];
         $tiles   = [];
@@ -64,7 +67,7 @@ final class TheFloorWillBeLava extends Task
             $visited[$state]         = true;
             $tiles[$y * $width + $x] = true;
 
-            foreach (self::next(self::$grid[$y][$x], $direction) as $next) {
+            foreach (self::next($grid[$y][$x], $direction) as $next) {
                 [$dy, $dx] = self::DIRECTIONS[$next];
 
                 $queue[] = [$y + $dy, $x + $dx, $next];

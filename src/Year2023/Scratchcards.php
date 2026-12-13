@@ -9,9 +9,14 @@ use Gklvns\AdventOfCode\Task;
 
 final class Scratchcards extends Task
 {
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $matches = array_map(
+        return 4;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
             static function (string $line): int {
                 [$winning, $own] = array_map(
                     static fn (string $numbers): array => preg_split('/\s+/', trim($numbers)),
@@ -22,7 +27,15 @@ final class Scratchcards extends Task
             },
             File::lines($file),
         );
+    }
 
+    protected static function partOne(array $matches): int
+    {
+        return array_sum(array_map(static fn (int $count): int => $count > 0 ? 1 << $count - 1 : 0, $matches));
+    }
+
+    protected static function partTwo(array $matches): int
+    {
         $copies = array_fill(0, count($matches), 1);
 
         foreach ($matches as $card => $count) {
@@ -31,12 +44,6 @@ final class Scratchcards extends Task
             }
         }
 
-        self::result(array_sum(array_map(static fn (int $count): int => $count > 0 ? 1 << $count - 1 : 0, $matches)));
-        self::result(array_sum($copies));
-    }
-
-    public static function day(): int
-    {
-        return 4;
+        return array_sum($copies);
     }
 }

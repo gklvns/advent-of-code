@@ -9,24 +9,26 @@ use Gklvns\AdventOfCode\Task;
 
 final class CampCleanup extends Task
 {
-    public static function run(string $file): void
-    {
-        $contained  = 0;
-        $overlapped = 0;
-
-        foreach (File::lines($file) as $line) {
-            [$a, $b, $c, $d] = array_map(intval(...), preg_split('/[-,]/', trim($line)));
-
-            $contained  += $a <= $c && $b >= $d || $c <= $a && $d >= $b ? 1 : 0;
-            $overlapped += $a <= $d && $c <= $b ? 1 : 0;
-        }
-
-        self::result($contained);
-        self::result($overlapped);
-    }
-
     public static function day(): int
     {
         return 4;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
+            static fn (string $line): array => array_map(intval(...), preg_split('/[-,]/', trim($line))),
+            File::lines($file),
+        );
+    }
+
+    protected static function partOne(array $pairs): int
+    {
+        return count(array_filter($pairs, static fn (array $p): bool => $p[0] <= $p[2] && $p[1] >= $p[3] || $p[2] <= $p[0] && $p[3] >= $p[1]));
+    }
+
+    protected static function partTwo(array $pairs): int
+    {
+        return count(array_filter($pairs, static fn (array $p): bool => $p[0] <= $p[3] && $p[2] <= $p[1]));
     }
 }

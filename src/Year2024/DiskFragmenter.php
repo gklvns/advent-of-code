@@ -12,42 +12,39 @@ final class DiskFragmenter extends Task
 {
     private const int MAX_LENGTH = 9;
 
-    private static array $files = [];
-    private static array $free  = [];
-
-    public static function run(string $file): void
+    public static function day(): int
     {
-        self::$files = [];
-        self::$free  = [];
+        return 9;
+    }
 
+    protected static function parse(string $file): array
+    {
+        $files    = [];
+        $free     = [];
         $position = 0;
 
         foreach (str_split(trim(File::contents($file))) as $index => $digit) {
             $length = (int) $digit;
 
             if ($index % 2 === 0) {
-                self::$files[] = [$position, $length];
+                $files[] = [$position, $length];
             } else {
-                self::$free[] = [$position, $length];
+                $free[] = [$position, $length];
             }
 
             $position += $length;
         }
 
-        self::compactBlocks();
-        self::compactFiles();
+        return [$files, $free];
     }
 
-    public static function day(): int
+    protected static function partOne(array $disk): int
     {
-        return 9;
-    }
+        [$files] = $disk;
 
-    private static function compactBlocks(): void
-    {
         $blocks = [];
 
-        foreach (self::$files as $id => [$start, $length]) {
+        foreach ($files as $id => [$start, $length]) {
             for ($i = 0; $i < $length; $i++) {
                 $blocks[$start + $i] = $id;
             }
@@ -75,18 +72,20 @@ final class DiskFragmenter extends Task
             $checksum += $position * $id;
         }
 
-        self::result($checksum);
+        return $checksum;
     }
 
-    private static function compactFiles(): void
+    protected static function partTwo(array $disk): int
     {
+        [$files, $free] = $disk;
+
         $heaps = [];
 
         for ($size = 1; $size <= self::MAX_LENGTH; $size++) {
             $heaps[$size] = new SplMinHeap();
         }
 
-        foreach (self::$free as [$start, $length]) {
+        foreach ($free as [$start, $length]) {
             if ($length > 0) {
                 $heaps[$length]->insert($start);
             }
@@ -94,7 +93,7 @@ final class DiskFragmenter extends Task
 
         $checksum = 0;
 
-        foreach (array_reverse(self::$files, true) as $id => [$start, $length]) {
+        foreach (array_reverse($files, true) as $id => [$start, $length]) {
             $best = null;
 
             for ($size = $length; $size <= self::MAX_LENGTH; $size++) {
@@ -114,6 +113,6 @@ final class DiskFragmenter extends Task
             $checksum += $id * ($length * $start + $length * ($length - 1) / 2);
         }
 
-        self::result((int) $checksum);
+        return (int) $checksum;
     }
 }

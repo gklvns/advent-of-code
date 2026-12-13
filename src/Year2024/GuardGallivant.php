@@ -11,63 +11,66 @@ final class GuardGallivant extends Task
 {
     private const array DIRECTIONS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 
-    private static array $grid   = [];
-    private static int   $height = 0;
-    private static int   $width  = 0;
-    private static int   $startY = 0;
-    private static int   $startX = 0;
-    private static array $path   = [];
-
-    public static function run(string $file): void
-    {
-        self::$grid   = array_map(trim(...), File::lines($file));
-        self::$height = count(self::$grid);
-        self::$width  = strlen(self::$grid[0]);
-
-        foreach (self::$grid as $y => $row) {
-            $x = strpos($row, '^');
-
-            if ($x !== false) {
-                self::$startY = $y;
-                self::$startX = $x;
-            }
-        }
-
-        self::countVisitedCells();
-        self::countLoopingObstructions();
-    }
-
     public static function day(): int
     {
         return 6;
     }
 
-    private static function countVisitedCells(): void
+    /**
+     * @return array{grid: string[], height: int, width: int, start: array{int, int}}
+     */
+    protected static function parse(string $file): array
     {
-        self::$path = self::walk(null);
+        $grid  = array_map(trim(...), File::lines($file));
+        $start = [0, 0];
 
-        self::result(count(self::$path));
+        foreach ($grid as $y => $row) {
+            $x = strpos($row, '^');
+
+            if ($x !== false) {
+                $start = [$y, $x];
+            }
+        }
+
+        return ['grid' => $grid, 'height' => count($grid), 'width' => strlen($grid[0]), 'start' => $start];
     }
 
-    private static function countLoopingObstructions(): void
+    /**
+     * @param array{grid: string[], height: int, width: int, start: array{int, int}} $map
+     */
+    protected static function partOne(array $map): int
     {
-        $count = 0;
+        return count(self::walk($map, null));
+    }
 
-        foreach (self::$path as $cell => $_) {
-            if ($cell !== self::$startY * self::$width + self::$startX && self::walk($cell) === null) {
+    /**
+     * @param array{grid: string[], height: int, width: int, start: array{int, int}} $map
+     */
+    protected static function partTwo(array $map): int
+    {
+        $startCell = $map['start'][0] * $map['width'] + $map['start'][1];
+        $count     = 0;
+
+        foreach (self::walk($map, null) as $cell => $_) {
+            if ($cell !== $startCell && self::walk($map, $cell) === null) {
                 $count++;
             }
         }
 
-        self::result($count);
+        return $count;
     }
 
-    private static function walk(?int $obstruction): ?array
+    /**
+     * @param array{grid: string[], height: int, width: int, start: array{int, int}} $map
+     *
+     * @return array<int, true>|null Visited cells, or null when the guard loops.
+     */
+    private static function walk(array $map, ?int $obstruction): ?array
     {
-        $y       = self::$startY;
-        $x       = self::$startX;
+        ['grid' => $grid, 'height' => $height, 'width' => $width, 'start' => [$y, $x]] = $map;
+
         $d       = 0;
-        $visited = [$y * self::$width + $x => true];
+        $visited = [$y * $width + $x => true];
         $states  = [];
 
         while (true) {
@@ -76,14 +79,14 @@ final class GuardGallivant extends Task
             $ny = $y + $dy;
             $nx = $x + $dx;
 
-            if ($ny < 0 || $nx < 0 || $ny >= self::$height || $nx >= self::$width) {
+            if ($ny < 0 || $nx < 0 || $ny >= $height || $nx >= $width) {
                 return $visited;
             }
 
-            $cell = $ny * self::$width + $nx;
+            $cell = $ny * $width + $nx;
 
-            if (self::$grid[$ny][$nx] === '#' || $cell === $obstruction) {
-                $state = ($y * self::$width + $x) * 4 + $d;
+            if ($grid[$ny][$nx] === '#' || $cell === $obstruction) {
+                $state = ($y * $width + $x) * 4 + $d;
 
                 if (isset($states[$state])) {
                     return null;

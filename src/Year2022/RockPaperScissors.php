@@ -12,27 +12,40 @@ final class RockPaperScissors extends Task
 {
     private const int OUTCOME_POINTS = 3;
 
-    public static function run(string $file): void
-    {
-        $byShape   = 0;
-        $byOutcome = 0;
-
-        foreach (File::lines($file) as $line) {
-            [$opponent, $response] = explode(' ', trim($line));
-
-            $opponent = ord($opponent) - ord('A');
-            $response = ord($response) - ord('X');
-
-            $byShape   += $response + 1 + Math::mod($response - $opponent + 1, 3) * self::OUTCOME_POINTS;
-            $byOutcome += $response * self::OUTCOME_POINTS + Math::mod($opponent + $response - 1, 3) + 1;
-        }
-
-        self::result($byShape);
-        self::result($byOutcome);
-    }
-
     public static function day(): int
     {
         return 2;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
+            static function (string $line): array {
+                [$opponent, $response] = explode(' ', trim($line));
+
+                return [ord($opponent) - ord('A'), ord($response) - ord('X')];
+            },
+            File::lines($file),
+        );
+    }
+
+    protected static function partOne(array $rounds): int
+    {
+        return array_sum(
+            array_map(
+                static fn (array $round): int => $round[1] + 1 + Math::mod($round[1] - $round[0] + 1, 3) * self::OUTCOME_POINTS,
+                $rounds,
+            ),
+        );
+    }
+
+    protected static function partTwo(array $rounds): int
+    {
+        return array_sum(
+            array_map(
+                static fn (array $round): int => $round[1] * self::OUTCOME_POINTS + Math::mod($round[0] + $round[1] - 1, 3) + 1,
+                $rounds,
+            ),
+        );
     }
 }

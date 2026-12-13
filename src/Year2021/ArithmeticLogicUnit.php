@@ -14,19 +14,37 @@ final class ArithmeticLogicUnit extends Task
     private const int CHECK_LINE   = 5;
     private const int OFFSET_LINE  = 15;
 
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $lines = array_map(trim(...), File::lines($file));
+        return 24;
+    }
 
-        if (count($lines) % self::BLOCK_LENGTH !== 0) {
-            return;
+    protected static function parse(string $file): array
+    {
+        return array_map(trim(...), File::lines($file));
+    }
+
+    protected static function partOne(array $program): ?string
+    {
+        return self::solve($program)[0] ?? null;
+    }
+
+    protected static function partTwo(array $program): ?string
+    {
+        return self::solve($program)[1] ?? null;
+    }
+
+    private static function solve(array $program): array
+    {
+        if (count($program) % self::BLOCK_LENGTH !== 0) {
+            return [];
         }
 
-        $largest  = array_fill(0, count($lines) / self::BLOCK_LENGTH, 0);
+        $largest  = array_fill(0, count($program) / self::BLOCK_LENGTH, 0);
         $smallest = $largest;
         $stack    = [];
 
-        foreach (array_chunk($lines, self::BLOCK_LENGTH) as $index => $block) {
+        foreach (array_chunk($program, self::BLOCK_LENGTH) as $index => $block) {
             $divisor = (int) substr($block[self::DIVIDE_LINE], 6);
             $check   = (int) substr($block[self::CHECK_LINE], 6);
             $offset  = (int) substr($block[self::OFFSET_LINE], 6);
@@ -47,12 +65,6 @@ final class ArithmeticLogicUnit extends Task
             $smallest[$index]   = $smallest[$partner] + $difference;
         }
 
-        self::result(implode('', $largest));
-        self::result(implode('', $smallest));
-    }
-
-    public static function day(): int
-    {
-        return 24;
+        return [implode('', $largest), implode('', $smallest)];
     }
 }

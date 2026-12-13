@@ -11,7 +11,12 @@ final class ReactorReboot extends Task
 {
     private const int LIMIT = 50;
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 22;
+    }
+
+    protected static function parse(string $file): array
     {
         $steps = [];
 
@@ -21,27 +26,28 @@ final class ReactorReboot extends Task
             $steps[] = [str_starts_with($line, 'on'), array_map(intval(...), $matches[0])];
         }
 
-        self::result(
-            self::countOn(
-                array_filter(
-                    array_map(
-                        static fn (array $step): ?array => ($cuboid = self::intersect(
-                            $step[1],
-                            [-self::LIMIT, self::LIMIT, -self::LIMIT, self::LIMIT, -self::LIMIT, self::LIMIT],
-                        )) === null
-                            ? null
-                            : [$step[0], $cuboid],
-                        $steps,
-                    ),
-                ),
-            ),
-        );
-        self::result(self::countOn($steps));
+        return $steps;
     }
 
-    public static function day(): int
+    protected static function partOne(array $steps): int
     {
-        return 22;
+        $region = [-self::LIMIT, self::LIMIT, -self::LIMIT, self::LIMIT, -self::LIMIT, self::LIMIT];
+        $inside = [];
+
+        foreach ($steps as [$on, $cuboid]) {
+            $overlap = self::intersect($cuboid, $region);
+
+            if ($overlap !== null) {
+                $inside[] = [$on, $overlap];
+            }
+        }
+
+        return self::countOn($inside);
+    }
+
+    protected static function partTwo(array $steps): int
+    {
+        return self::countOn($steps);
     }
 
     private static function countOn(array $steps): int
@@ -66,13 +72,10 @@ final class ReactorReboot extends Task
             $signed = [...$signed, ...$additions];
         }
 
-        return array_sum(
-            array_map(
-                static fn (array $entry,
-                ): int => $entry[1] * ($entry[0][1] - $entry[0][0] + 1) * ($entry[0][3] - $entry[0][2] + 1) * ($entry[0][5] - $entry[0][4] + 1),
-                $signed,
-            ),
-        );
+        return array_sum(array_map(
+            static fn (array $entry): int => $entry[1] * ($entry[0][1] - $entry[0][0] + 1) * ($entry[0][3] - $entry[0][2] + 1) * ($entry[0][5] - $entry[0][4] + 1),
+            $signed,
+        ));
     }
 
     private static function intersect(array $a, array $b): ?array

@@ -14,7 +14,27 @@ final class CathodeRayTube extends Task
     private const int LAST_SAMPLE  = 220;
     private const int WIDTH        = 40;
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 10;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return File::lines($file);
+    }
+
+    protected static function partOne(array $program): int
+    {
+        return self::simulate($program)[0];
+    }
+
+    protected static function partTwo(array $program): string
+    {
+        return "\n" . rtrim(implode("\n", array_map(rtrim(...), str_split(self::simulate($program)[1], self::WIDTH))));
+    }
+
+    private static function simulate(array $program): array
     {
         $register = 1;
         $cycle    = 0;
@@ -33,7 +53,7 @@ final class CathodeRayTube extends Task
             }
         };
 
-        foreach (File::lines($file) as $line) {
+        foreach ($program as $line) {
             $tick();
 
             if (str_starts_with($line, 'addx')) {
@@ -43,12 +63,6 @@ final class CathodeRayTube extends Task
             }
         }
 
-        self::result($strength);
-        self::result("\n" . rtrim(implode("\n", array_map(rtrim(...), str_split($pixels, self::WIDTH)))));
-    }
-
-    public static function day(): int
-    {
-        return 10;
+        return [$strength, $pixels];
     }
 }

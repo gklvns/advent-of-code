@@ -11,32 +11,27 @@ final class RedNosedReports extends Task
 {
     private const int MAX_STEP = 3;
 
-    private static array $reports = [];
-
-    public static function run(string $file): void
-    {
-        self::$reports = array_map(
-            static fn (string $line): array => array_map(intval(...), explode(' ', trim($line))),
-            File::lines($file),
-        );
-
-        self::countSafeReports();
-        self::countDampenedReports();
-    }
-
     public static function day(): int
     {
         return 2;
     }
 
-    private static function countSafeReports(): void
+    protected static function parse(string $file): array
     {
-        self::result(count(array_filter(self::$reports, self::isSafe(...))));
+        return array_map(
+            static fn (string $line): array => array_map(intval(...), explode(' ', trim($line))),
+            File::lines($file),
+        );
     }
 
-    private static function countDampenedReports(): void
+    protected static function partOne(array $reports): int
     {
-        self::result(count(array_filter(self::$reports, self::isSafeWithRemoval(...))));
+        return count(array_filter($reports, self::isSafe(...)));
+    }
+
+    protected static function partTwo(array $reports): int
+    {
+        return count(array_filter($reports, self::isSafeWithRemoval(...)));
     }
 
     private static function isSafeWithRemoval(array $report): bool

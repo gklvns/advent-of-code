@@ -11,48 +11,48 @@ final class ChronospatialComputer extends Task
 {
     private const int BITS = 3;
 
-    private static array $program = [];
-
-    public static function run(string $file): void
-    {
-        preg_match_all('/\d+/', File::contents($file), $matches);
-
-        [$a, $b, $c, $program] = [
-            (int) $matches[0][0],
-            (int) $matches[0][1],
-            (int) $matches[0][2],
-            array_map(intval(...), array_slice($matches[0], 3)),
-        ];
-
-        self::$program = $program;
-
-        self::result(implode(',', self::execute($a, $b, $c)));
-
-        $found = self::search(0, 1);
-
-        if ($found !== null) {
-            self::result($found);
-        }
-    }
-
     public static function day(): int
     {
         return 17;
     }
 
-    private static function search(int $a, int $length): ?int
+    protected static function parse(string $file): array
     {
-        if ($length > count(self::$program)) {
+        preg_match_all('/\d+/', File::contents($file), $matches);
+
+        return [
+            (int) $matches[0][0],
+            (int) $matches[0][1],
+            (int) $matches[0][2],
+            array_map(intval(...), array_slice($matches[0], 3)),
+        ];
+    }
+
+    protected static function partOne(array $machine): string
+    {
+        [$a, $b, $c, $program] = $machine;
+
+        return implode(',', self::execute($program, $a, $b, $c));
+    }
+
+    protected static function partTwo(array $machine): ?int
+    {
+        return self::search($machine[3], 0, 1);
+    }
+
+    private static function search(array $program, int $a, int $length): ?int
+    {
+        if ($length > count($program)) {
             return $a;
         }
 
-        $expected = array_slice(self::$program, -$length);
+        $expected = array_slice($program, -$length);
 
         for ($digit = 0; $digit < 1 << self::BITS; $digit++) {
             $candidate = ($a << self::BITS) + $digit;
 
-            if (self::execute($candidate, 0, 0) === $expected) {
-                $found = self::search($candidate, $length + 1);
+            if (self::execute($program, $candidate, 0, 0) === $expected) {
+                $found = self::search($program, $candidate, $length + 1);
 
                 if ($found !== null) {
                     return $found;
@@ -63,13 +63,13 @@ final class ChronospatialComputer extends Task
         return null;
     }
 
-    private static function execute(int $a, int $b, int $c): array
+    private static function execute(array $program, int $a, int $b, int $c): array
     {
         $output = [];
-        $count  = count(self::$program);
+        $count  = count($program);
 
         for ($pointer = 0; $pointer < $count; $pointer += 2) {
-            $operand = self::$program[$pointer + 1];
+            $operand = $program[$pointer + 1];
             $combo   = match ($operand) {
                 4 => $a,
                 5 => $b,
@@ -77,7 +77,7 @@ final class ChronospatialComputer extends Task
                 default => $operand,
             };
 
-            switch (self::$program[$pointer]) {
+            switch ($program[$pointer]) {
                 case 0:
                     $a >>= $combo;
                     break;

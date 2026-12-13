@@ -40,7 +40,7 @@ php bin/console --help
 Output is one line per part, in the form `Day 05 (Part 2): 348115621205535`. Warnings and timing go to stderr, so the
 results can be piped safely. The exit code is non-zero when a day fails or a data file is missing.
 
-A solution always computes both of its parts in one go, so choosing a part only filters what is printed.
+Choosing a part runs only that part: the parse step and the requested part, nothing else.
 
 ## Data
 
@@ -71,22 +71,40 @@ use Gklvns\AdventOfCode\Task;
 
 final class DustyShed extends Task
 {
-    public static function run(string $file): void
-    {
-        $lines = File::lines($file);
-
-        self::result('answer to part 1');
-        self::result('answer to part 2');
-    }
-
     public static function day(): int
     {
         return 1;
     }
+
+    protected static function parse(string $file): array
+    {
+        return File::lines($file);
+    }
+
+    protected static function partOne(array $lines): int
+    {
+        return count($lines);
+    }
+
+    protected static function partTwo(array $lines): int
+    {
+        return count($lines) * 2;
+    }
 }
 ```
 
-Call `self::result()` once per part, in order. A year with only one part simply reports once.
+`parse()` reads the file once and returns the input. Each part receives that input and nothing else, so a part never
+depends on another part having run. When part 2 needs something part 1 also computes, put it in a private static helper
+that both call, and pass the data in as arguments instead of keeping it in static properties.
+
+- A day with only one part (day 25) leaves out `partTwo()`.
+- A part returns `null` when it cannot be computed (for example when the example data does not fit it). Nothing is
+  printed for that part.
+- A solution that does not fit this shape can override `run(string $file)` and call `self::result($value, $part)`
+  itself.
+  The part number is optional and defaults to 1, 2, 1, 2. When a specific part is requested, `result()` skips the other
+  one and the run stops after the requested part is reported. Passing a closure, `self::result(fn () => ...)`, avoids
+  computing a part that was not requested.
 
 ## Solutions
 

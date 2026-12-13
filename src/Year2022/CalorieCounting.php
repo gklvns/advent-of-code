@@ -11,7 +11,12 @@ final class CalorieCounting extends Task
 {
     private const int TOP = 3;
 
-    public static function run(string $file): void
+    public static function day(): int
+    {
+        return 1;
+    }
+
+    protected static function parse(string $file): array
     {
         $totals = array_map(
             static fn (string $elf): int => array_sum(array_map(intval(...), preg_split('/\R/', trim($elf)))),
@@ -20,12 +25,16 @@ final class CalorieCounting extends Task
 
         rsort($totals);
 
-        self::result($totals[0]);
-        self::result(array_sum(array_slice($totals, 0, self::TOP)));
+        return $totals;
     }
 
-    public static function day(): int
+    protected static function partOne(array $totals): int
     {
-        return 1;
+        return $totals[0];
+    }
+
+    protected static function partTwo(array $totals): int
+    {
+        return array_sum(array_slice($totals, 0, self::TOP));
     }
 }

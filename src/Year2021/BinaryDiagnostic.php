@@ -9,26 +9,30 @@ use Gklvns\AdventOfCode\Task;
 
 final class BinaryDiagnostic extends Task
 {
-    public static function run(string $file): void
-    {
-        $numbers = array_map(trim(...), File::lines($file));
-        $length  = strlen($numbers[0]);
-
-        $gamma = '';
-
-        for ($bit = 0; $bit < $length; $bit++) {
-            $gamma .= self::mostCommon($numbers, $bit);
-        }
-
-        $epsilon = strtr($gamma, '01', '10');
-
-        self::result(bindec($gamma) * bindec($epsilon));
-        self::result(bindec(self::filter($numbers, true)) * bindec(self::filter($numbers, false)));
-    }
-
     public static function day(): int
     {
         return 3;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(trim(...), File::lines($file));
+    }
+
+    protected static function partOne(array $numbers): int
+    {
+        $gamma = '';
+
+        for ($bit = 0, $length = strlen($numbers[0]); $bit < $length; $bit++) {
+            $gamma .= self::mostCommon($numbers, $bit);
+        }
+
+        return bindec($gamma) * bindec(strtr($gamma, '01', '10'));
+    }
+
+    protected static function partTwo(array $numbers): int
+    {
+        return bindec(self::filter($numbers, true)) * bindec(self::filter($numbers, false));
     }
 
     private static function mostCommon(array $numbers, int $bit): string
@@ -44,7 +48,8 @@ final class BinaryDiagnostic extends Task
             $common = self::mostCommon($numbers, $bit);
             $keep   = $keepMostCommon ? $common : ($common === '1' ? '0' : '1');
 
-            $numbers = array_values(array_filter($numbers, static fn (string $number): bool => $number[$bit] === $keep),
+            $numbers = array_values(
+                array_filter($numbers, static fn (string $number): bool => $number[$bit] === $keep),
             );
         }
 

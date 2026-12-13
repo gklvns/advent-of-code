@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace Gklvns\AdventOfCode\Command;
 
 use Gklvns\AdventOfCode\File;
+use Gklvns\AdventOfCode\PartDone;
 use Gklvns\AdventOfCode\Task;
 use Gklvns\AdventOfCode\TaskLocator;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -42,7 +43,7 @@ final class RunCommand extends Command
                     (e.g. example2.txt) is used when it exists, otherwise <info>input.txt</info> / <info>example.txt</info>.
                     Nothing needs to be configured: drop the files in the day's folder.
                     
-                    A solution computes both of its parts in one go, so choosing a part only filters the output.
+                    Choosing a part skips the other part's <info>result()</info> and stops the run once the chosen part is reported.
                     HELP,
             );
     }
@@ -151,16 +152,17 @@ final class RunCommand extends Command
         $seen  = [];
         $start = microtime(true);
 
-        Task::listen(static function (int $day, int $part, string $result) use ($parts, $output, &$seen): void {
+        $only = count($parts) === 1 ? $parts[0] : null;
+
+        Task::listen(static function (int $day, int $part, string $result) use ($output, &$seen): void {
             $seen[] = $part;
 
-            if (in_array($part, $parts, true)) {
-                $output->writeln(sprintf('Day %02d (Part %d): %s', $day, $part, $result), OutputInterface::OUTPUT_RAW);
-            }
-        });
+            $output->writeln(sprintf('Day %02d (Part %d): %s', $day, $part, $result), OutputInterface::OUTPUT_RAW);
+        }, $only);
 
         try {
             $task::run($file);
+        } catch (PartDone) {
         } catch (Throwable $e) {
             $error->writeln(
                 sprintf(

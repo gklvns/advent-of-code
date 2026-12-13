@@ -9,45 +9,42 @@ use Gklvns\AdventOfCode\Task;
 
 final class HistorianHysteria extends Task
 {
-    private static array $left  = [];
-    private static array $right = [];
-
-    public static function run(string $file): void
-    {
-        self::$left  = [];
-        self::$right = [];
-
-        foreach (File::lines($file) as $line) {
-            [$left, $right] = array_map(intval(...), preg_split('/\s+/', trim($line)));
-
-            self::$left[]  = $left;
-            self::$right[] = $right;
-        }
-
-        self::sumDistances();
-        self::sumSimilarityScores();
-    }
-
     public static function day(): int
     {
         return 1;
     }
 
-    private static function sumDistances(): void
+    protected static function parse(string $file): array
     {
-        $left  = self::$left;
-        $right = self::$right;
+        $left  = [];
+        $right = [];
+
+        foreach (File::lines($file) as $line) {
+            [$a, $b] = array_map(intval(...), preg_split('/\s+/', trim($line)));
+
+            $left[]  = $a;
+            $right[] = $b;
+        }
+
+        return [$left, $right];
+    }
+
+    protected static function partOne(array $lists): int
+    {
+        [$left, $right] = $lists;
 
         sort($left);
         sort($right);
 
-        self::result(array_sum(array_map(static fn (int $a, int $b): int => abs($a - $b), $left, $right)));
+        return array_sum(array_map(static fn (int $a, int $b): int => abs($a - $b), $left, $right));
     }
 
-    private static function sumSimilarityScores(): void
+    protected static function partTwo(array $lists): int
     {
-        $counts = array_count_values(self::$right);
+        [$left, $right] = $lists;
 
-        self::result(array_sum(array_map(static fn (int $id): int => $id * ($counts[$id] ?? 0), self::$left)));
+        $counts = array_count_values($right);
+
+        return array_sum(array_map(static fn (int $id): int => $id * ($counts[$id] ?? 0), $left));
     }
 }

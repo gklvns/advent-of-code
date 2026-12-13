@@ -15,54 +15,59 @@ final class MonkeyMap extends Task
     private const int ROW_WEIGHT    = 1000;
     private const int COLUMN_WEIGHT = 4;
 
-    private static array $grid  = [];
-    private static array $faces = [];
-    private static int   $size  = 0;
-
-    public static function run(string $file): void
-    {
-        [$map, $path] = preg_split('/\R\R/', rtrim(File::contents($file)));
-
-        self::$grid = array_map(rtrim(...), preg_split('/\R/', $map));
-
-        $tiles = 0;
-
-        foreach (self::$grid as $row) {
-            $tiles += strlen(str_replace(' ', '', $row));
-        }
-
-        self::$size = (int) sqrt($tiles / self::FACES);
-
-        self::mapFaces();
-
-        preg_match_all('/\d+|[LR]/', $path, $matches);
-
-        self::result(self::walk($matches[0], false));
-        self::result(self::walk($matches[0], true));
-    }
-
     public static function day(): int
     {
         return 22;
     }
 
-    private static function tile(int $y, int $x): string
+    protected static function parse(string $file): array
     {
-        return $y < 0 || $x < 0 ? ' ' : self::$grid[$y][$x] ?? ' ';
+        [$map, $path] = preg_split('/\R\R/', rtrim(File::contents($file)));
+
+        $grid  = array_map(rtrim(...), preg_split('/\R/', $map));
+        $tiles = 0;
+
+        foreach ($grid as $row) {
+            $tiles += strlen(str_replace(' ', '', $row));
+        }
+
+        $size = (int) sqrt($tiles / self::FACES);
+
+        preg_match_all('/\d+|[LR]/', $path, $matches);
+
+        return [['grid' => $grid, 'size' => $size, 'faces' => self::mapFaces($grid, $size)], $matches[0]];
     }
 
-    private static function mapFaces(): void
+    protected static function partOne(array $input): int
     {
-        $start  = [0, intdiv(strpos(self::$grid[0], '.'), self::$size)];
+        [$board, $instructions] = $input;
+
+        return self::walk($board, $instructions, false);
+    }
+
+    protected static function partTwo(array $input): int
+    {
+        [$board, $instructions] = $input;
+
+        return self::walk($board, $instructions, true);
+    }
+
+    private static function tile(array $grid, int $y, int $x): string
+    {
+        return $y < 0 || $x < 0 ? ' ' : $grid[$y][$x] ?? ' ';
+    }
+
+    private static function mapFaces(array $grid, int $size): array
+    {
+        $start  = [0, intdiv(strpos($grid[0], '.'), $size)];
         $origin = [[0, 0, 1], [1, 0, 0], [0, 1, 0]];
 
-        self::$faces = ["{$start[0]},{$start[1]}" => $origin];
-
+        $faces = ["{$start[0]},{$start[1]}" => $origin];
         $queue = [$start];
 
         for ($i = 0; $i < count($queue); $i++) {
             [$fy, $fx] = $queue[$i];
-            [$normal, $right, $down] = self::$faces["$fy,$fx"];
+            [$normal, $right, $down] = $faces["$fy,$fx"];
 
             $neighbours = [
                 [$fy, $fx + 1, [$right, self::negate($normal), $down]],
@@ -72,17 +77,16 @@ final class MonkeyMap extends Task
             ];
 
             foreach ($neighbours as [$ny, $nx, $orientation]) {
-                if ($ny < 0 || $nx < 0 || isset(self::$faces["$ny,$nx"]) || self::tile(
-                        $ny * self::$size,
-                        $nx * self::$size,
-                    ) === ' ') {
+                if ($ny < 0 || $nx < 0 || isset($faces["$ny,$nx"]) || self::tile($grid, $ny * $size, $nx * $size) === ' ') {
                     continue;
                 }
 
-                self::$faces["$ny,$nx"] = $orientation;
-                $queue[]                = [$ny, $nx];
+                $faces["$ny,$nx"] = $orientation;
+                $queue[]          = [$ny, $nx];
             }
         }
+
+        return $faces;
     }
 
     private static function negate(array $vector): array
@@ -95,10 +99,10 @@ final class MonkeyMap extends Task
         return $a[0] * $b[0] + $a[1] * $b[1] + $a[2] * $b[2];
     }
 
-    private static function walk(array $instructions, bool $cube): int
+    private static function walk(array $board, array $instructions, bool $cube): int
     {
         $y      = 0;
-        $x      = strpos(self::$grid[0], '.');
+        $x      = strpos($board['grid'][0], '.');
         $facing = 0;
 
         foreach ($instructions as $instruction) {
@@ -109,9 +113,9 @@ final class MonkeyMap extends Task
             }
 
             for ($step = 0; $step < (int) $instruction; $step++) {
-                [$ny, $nx, $nextFacing] = $cube ? self::cubeStep($y, $x, $facing) : self::flatStep($y, $x, $facing);
+                [$ny, $nx, $nextFacing] = $cube ? self::cubeStep($board, $y, $x, $facing) : self::flatStep($board['grid'], $y, $x, $facing);
 
-                if (self::tile($ny, $nx) === '#') {
+                if (self::tile($board['grid'], $ny, $nx) === '#') {
                     break;
                 }
 
@@ -122,18 +126,18 @@ final class MonkeyMap extends Task
         return self::ROW_WEIGHT * ($y + 1) + self::COLUMN_WEIGHT * ($x + 1) + $facing;
     }
 
-    private static function flatStep(int $y, int $x, int $facing): array
+    private static function flatStep(array $grid, int $y, int $x, int $facing): array
     {
         [$dy, $dx] = self::STEPS[$facing];
 
         $ny = $y + $dy;
         $nx = $x + $dx;
 
-        if (self::tile($ny, $nx) === ' ') {
+        if (self::tile($grid, $ny, $nx) === ' ') {
             $ny = $y;
             $nx = $x;
 
-            while (self::tile($ny - $dy, $nx - $dx) !== ' ') {
+            while (self::tile($grid, $ny - $dy, $nx - $dx) !== ' ') {
                 $ny -= $dy;
                 $nx -= $dx;
             }
@@ -142,19 +146,20 @@ final class MonkeyMap extends Task
         return [$ny, $nx, $facing];
     }
 
-    private static function cubeStep(int $y, int $x, int $facing): array
+    private static function cubeStep(array $board, int $y, int $x, int $facing): array
     {
+        ['grid' => $grid, 'size' => $size, 'faces' => $faces] = $board;
+
         [$dy, $dx] = self::STEPS[$facing];
 
         $ny = $y + $dy;
         $nx = $x + $dx;
 
-        if (self::tile($ny, $nx) !== ' ') {
+        if (self::tile($grid, $ny, $nx) !== ' ') {
             return [$ny, $nx, $facing];
         }
 
-        $size = self::$size;
-        [$normal, $right, $down] = self::$faces[intdiv($y, $size) . ',' . intdiv($x, $size)];
+        [$normal, $right, $down] = $faces[intdiv($y, $size) . ',' . intdiv($x, $size)];
 
         $a = 2 * ($x % $size) - ($size - 1);
         $b = 2 * ($y % $size) - ($size - 1);
@@ -178,7 +183,7 @@ final class MonkeyMap extends Task
             $position[2] + $movement[2] - $normal[2],
         ];
 
-        foreach (self::$faces as $key => [$faceNormal, $faceRight, $faceDown]) {
+        foreach ($faces as $key => [$faceNormal, $faceRight, $faceDown]) {
             if ($faceNormal !== $movement) {
                 continue;
             }

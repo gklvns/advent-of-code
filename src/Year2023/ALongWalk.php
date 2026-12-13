@@ -11,20 +11,26 @@ final class ALongWalk extends Task
 {
     private const array DIRECTIONS = ['^' => [-1, 0], '>' => [0, 1], 'v' => [1, 0], '<' => [0, -1]];
 
-    private static array $edges = [];
-    private static int   $end   = 0;
-
-    public static function run(string $file): void
-    {
-        $grid = array_map(trim(...), File::lines($file));
-
-        self::result(self::longestHike($grid, true));
-        self::result(self::longestHike($grid, false));
-    }
+    private const int END = 1;
 
     public static function day(): int
     {
         return 23;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(trim(...), File::lines($file));
+    }
+
+    protected static function partOne(array $grid): int
+    {
+        return self::longestHike($grid, true);
+    }
+
+    protected static function partTwo(array $grid): int
+    {
+        return self::longestHike($grid, false);
     }
 
     private static function longestHike(array $grid, bool $slopes): int
@@ -33,7 +39,7 @@ final class ALongWalk extends Task
         $start  = strpos($grid[0], '.');
         $goal   = strpos($grid[$height - 1], '.');
 
-        $nodes = ["0,$start" => 0, ($height - 1) . ",$goal" => 1];
+        $nodes = ["0,$start" => 0, ($height - 1) . ",$goal" => self::END];
 
         foreach ($grid as $y => $row) {
             foreach (str_split($row) as $x => $char) {
@@ -53,8 +59,7 @@ final class ALongWalk extends Task
             }
         }
 
-        self::$edges = array_fill(0, count($nodes), []);
-        self::$end   = 1;
+        $edges = array_fill(0, count($nodes), []);
 
         foreach ($nodes as $key => $index) {
             [$sy, $sx] = array_map(intval(...), explode(',', $key));
@@ -83,7 +88,7 @@ final class ALongWalk extends Task
                     $steps++;
 
                     if (isset($nodes["$y,$x"])) {
-                        self::$edges[$index][$nodes["$y,$x"]] = max(self::$edges[$index][$nodes["$y,$x"]] ?? 0, $steps);
+                        $edges[$index][$nodes["$y,$x"]] = max($edges[$index][$nodes["$y,$x"]] ?? 0, $steps);
 
                         break;
                     }
@@ -115,20 +120,20 @@ final class ALongWalk extends Task
             }
         }
 
-        return self::search(0, 1);
+        return self::search($edges, 0, 1);
     }
 
-    private static function search(int $node, int $visited): int
+    private static function search(array $edges, int $node, int $visited): int
     {
-        if ($node === self::$end) {
+        if ($node === self::END) {
             return 0;
         }
 
         $best = PHP_INT_MIN;
 
-        foreach (self::$edges[$node] as $next => $distance) {
+        foreach ($edges[$node] as $next => $distance) {
             if (($visited & (1 << $next)) === 0) {
-                $best = max($best, $distance + self::search($next, $visited | (1 << $next)));
+                $best = max($best, $distance + self::search($edges, $next, $visited | (1 << $next)));
             }
         }
 

@@ -11,12 +11,31 @@ final class TreetopTreeHouse extends Task
 {
     private const array DIRECTIONS = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $grid   = array_map(
+        return 8;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
             static fn (string $line): array => array_map(intval(...), str_split(trim($line))),
             File::lines($file),
         );
+    }
+
+    protected static function partOne(array $grid): int
+    {
+        return self::survey($grid)[0];
+    }
+
+    protected static function partTwo(array $grid): int
+    {
+        return self::survey($grid)[1];
+    }
+
+    private static function survey(array $grid): array
+    {
         $height = count($grid);
         $width  = count($grid[0]);
 
@@ -56,12 +75,6 @@ final class TreetopTreeHouse extends Task
             }
         }
 
-        self::result($visible);
-        self::result($best);
-    }
-
-    public static function day(): int
-    {
-        return 8;
+        return [$visible, $best];
     }
 }

@@ -9,9 +9,14 @@ use Gklvns\AdventOfCode\Task;
 
 final class TransparentOrigami extends Task
 {
-    public static function run(string $file): void
+    public static function day(): int
     {
-        [$points, $folds] = preg_split('/\R\R/', trim(File::contents($file)));
+        return 13;
+    }
+
+    protected static function parse(string $file): array
+    {
+        [$points, $instructions] = preg_split('/\R\R/', trim(File::contents($file)));
 
         $dots = [];
 
@@ -21,31 +26,30 @@ final class TransparentOrigami extends Task
             $dots["$x,$y"] = [$x, $y];
         }
 
-        $first = true;
+        $folds = [];
 
-        foreach (preg_split('/\R/', $folds) as $line) {
+        foreach (preg_split('/\R/', $instructions) as $line) {
             preg_match('/([xy])=(\d+)/', $line, $matches);
 
-            $axis   = $matches[1] === 'x' ? 0 : 1;
-            $folded = [];
+            $folds[] = [$matches[1] === 'x' ? 0 : 1, (int) $matches[2]];
+        }
 
-            foreach ($dots as [$x, $y]) {
-                $point = [$x, $y];
+        return [$dots, $folds];
+    }
 
-                if ($point[$axis] > (int) $matches[2]) {
-                    $point[$axis] = 2 * (int) $matches[2] - $point[$axis];
-                }
+    protected static function partOne(array $paper): int
+    {
+        [$dots, $folds] = $paper;
 
-                $folded["{$point[0]},{$point[1]}"] = $point;
-            }
+        return count(self::fold($dots, $folds[0]));
+    }
 
-            $dots = $folded;
+    protected static function partTwo(array $paper): string
+    {
+        [$dots, $folds] = $paper;
 
-            if ($first) {
-                self::result(count($dots));
-
-                $first = false;
-            }
+        foreach ($folds as $fold) {
+            $dots = self::fold($dots, $fold);
         }
 
         $width  = max(array_column($dots, 0));
@@ -62,11 +66,23 @@ final class TransparentOrigami extends Task
             $rows[] = rtrim($row);
         }
 
-        self::result("\n" . implode("\n", $rows));
+        return "\n" . implode("\n", $rows);
     }
 
-    public static function day(): int
+    private static function fold(array $dots, array $fold): array
     {
-        return 13;
+        [$axis, $line] = $fold;
+
+        $folded = [];
+
+        foreach ($dots as $point) {
+            if ($point[$axis] > $line) {
+                $point[$axis] = 2 * $line - $point[$axis];
+            }
+
+            $folded["{$point[0]},{$point[1]}"] = $point;
+        }
+
+        return $folded;
     }
 }

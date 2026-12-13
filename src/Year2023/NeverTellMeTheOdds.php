@@ -14,9 +14,14 @@ final class NeverTellMeTheOdds extends Task
     private const array INPUT_AREA         = [200000000000000, 400000000000000];
     private const int   SCALE              = 40;
 
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $hailstones = array_map(
+        return 24;
+    }
+
+    protected static function parse(string $file): array
+    {
+        return array_map(
             static function (string $line): array {
                 preg_match_all('/-?\d+/', $line, $matches);
 
@@ -24,16 +29,18 @@ final class NeverTellMeTheOdds extends Task
             },
             File::lines($file),
         );
-
-        $area = count($hailstones) === self::EXAMPLE_HAILSTONES ? self::EXAMPLE_AREA : self::INPUT_AREA;
-
-        self::result(self::countCrossings($hailstones, $area));
-        self::result(self::sumRockPosition($hailstones));
     }
 
-    public static function day(): int
+    protected static function partOne(array $hailstones): int
     {
-        return 24;
+        $area = count($hailstones) === self::EXAMPLE_HAILSTONES ? self::EXAMPLE_AREA : self::INPUT_AREA;
+
+        return self::countCrossings($hailstones, $area);
+    }
+
+    protected static function partTwo(array $hailstones): string
+    {
+        return self::sumRockPosition($hailstones);
     }
 
     private static function countCrossings(array $hailstones, array $area): int

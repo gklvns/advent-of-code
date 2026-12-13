@@ -11,12 +11,23 @@ final class ParabolicReflectorDish extends Task
 {
     private const int CYCLES = 1000000000;
 
-    public static function run(string $file): void
+    public static function day(): int
     {
-        $grid = array_map(trim(...), File::lines($file));
+        return 14;
+    }
 
-        self::result(self::load(self::tilt($grid)));
+    protected static function parse(string $file): array
+    {
+        return array_map(trim(...), File::lines($file));
+    }
 
+    protected static function partOne(array $grid): int
+    {
+        return self::load(self::tilt($grid));
+    }
+
+    protected static function partTwo(array $grid): int
+    {
         $seen = [];
 
         for ($cycle = 0; $cycle < self::CYCLES; $cycle++) {
@@ -36,12 +47,7 @@ final class ParabolicReflectorDish extends Task
             $grid       = self::spin($grid);
         }
 
-        self::result(self::load($grid));
-    }
-
-    public static function day(): int
-    {
-        return 14;
+        return self::load($grid);
     }
 
     private static function spin(array $grid): array
@@ -61,9 +67,9 @@ final class ParabolicReflectorDish extends Task
                     '#',
                     array_map(
                         static fn (string $segment): string => str_repeat(
-                                'O',
-                                substr_count($segment, 'O'),
-                            ) . str_repeat('.', substr_count($segment, '.')),
+                            'O',
+                            substr_count($segment, 'O'),
+                        ) . str_repeat('.', substr_count($segment, '.')),
                         explode('#', $column),
                     ),
                 ),
@@ -79,14 +85,15 @@ final class ParabolicReflectorDish extends Task
 
     private static function transpose(array $grid): array
     {
-        return array_map(static fn (string ...$column): string => implode('', $column),
-            ...
-            array_map(str_split(...), $grid));
+        return array_map(
+            static fn (string ...$column): string => implode('', $column),
+            ...array_map(str_split(...), $grid),
+        );
     }
 
     private static function load(array $grid): int
     {
-        $load = 0;
+        $load   = 0;
         $height = count($grid);
 
         foreach ($grid as $y => $row) {
