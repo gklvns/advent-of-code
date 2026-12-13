@@ -167,14 +167,15 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 </details>
 
 <details>
-<summary><strong>2023</strong> (4 days)</summary>
+<summary><strong>2023</strong> (5 days)</summary>
 
-| Day | Class                                        | Parts |
-|----:|----------------------------------------------|-------|
-|   1 | `Gklvns\AdventOfCode\Year2023\Trebuchet`     | 1, 2  |
-|   2 | `Gklvns\AdventOfCode\Year2023\CubeConundrum` | 1, 2  |
-|   3 | `Gklvns\AdventOfCode\Year2023\GearRatios`    | 1, 2  |
-|   4 | `Gklvns\AdventOfCode\Year2023\Scratchcards`  | 1, 2  |
+| Day | Class                                                    | Parts |
+|----:|----------------------------------------------------------|-------|
+|   1 | `Gklvns\AdventOfCode\Year2023\Trebuchet`                 | 1, 2  |
+|   2 | `Gklvns\AdventOfCode\Year2023\CubeConundrum`             | 1, 2  |
+|   3 | `Gklvns\AdventOfCode\Year2023\GearRatios`                | 1, 2  |
+|   4 | `Gklvns\AdventOfCode\Year2023\Scratchcards`              | 1, 2  |
+|   5 | `Gklvns\AdventOfCode\Year2023\IfYouGiveASeedAFertilizer` | 1, 2  |
 
 </details>
 
