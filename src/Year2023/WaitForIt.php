@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types = 1);
+
+namespace Gklvns\AdventOfCode\Year2023;
+
+use Gklvns\AdventOfCode\File;
+use Gklvns\AdventOfCode\Task;
+
+final class WaitForIt extends Task
+{
+    public static function run(string $file): void
+    {
+        [$times, $distances] = array_map(
+            static fn (string $line): array => array_map(
+                intval(...),
+                preg_split('/\s+/', trim(explode(':', $line)[1])),
+            ),
+            File::lines($file),
+        );
+
+        self::result(array_product(array_map(self::countWins(...), $times, $distances)));
+        self::result(self::countWins((int) implode('', $times), (int) implode('', $distances)));
+    }
+
+    public static function day(): int
+    {
+        return 6;
+    }
+
+    private static function countWins(int $time, int $record): int
+    {
+        $discriminant = $time * $time - 4 * $record;
+
+        if ($discriminant <= 0) {
+            return 0;
+        }
+
+        $first = (int) floor(($time - sqrt($discriminant)) / 2);
+
+        while ($first * ($time - $first) <= $record) {
+            $first++;
+        }
+
+        while (($first - 1) * ($time - $first + 1) > $record) {
+            $first--;
+        }
+
+        return $time - 2 * $first + 1;
+    }
+}
