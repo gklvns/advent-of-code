@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types = 1);
+
+namespace Gklvns\AdventOfCode\Year2023;
+
+use Gklvns\AdventOfCode\File;
+use Gklvns\AdventOfCode\Task;
+
+final class Scratchcards extends Task
+{
+    public static function run(string $file): void
+    {
+        $matches = array_map(
+            static function (string $line): int {
+                [$winning, $own] = array_map(
+                    static fn (string $numbers): array => preg_split('/\s+/', trim($numbers)),
+                    explode('|', explode(':', $line)[1]),
+                );
+
+                return count(array_intersect($winning, $own));
+            },
+            File::lines($file),
+        );
+
+        $copies = array_fill(0, count($matches), 1);
+
+        foreach ($matches as $card => $count) {
+            for ($next = $card + 1; $next <= $card + $count && $next < count($matches); $next++) {
+                $copies[$next] += $copies[$card];
+            }
+        }
+
+        self::result(array_sum(array_map(static fn (int $count): int => $count > 0 ? 1 << $count - 1 : 0, $matches)));
+        self::result(array_sum($copies));
+    }
+
+    public static function day(): int
+    {
+        return 4;
+    }
+}
