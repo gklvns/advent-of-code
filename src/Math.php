@@ -30,4 +30,18 @@ final readonly class Math
     {
         return intval($dividend - floor($dividend / $divisor) * $divisor);
     }
+
+    public static function gcd(int $a, int $b): int
+    {
+        while ($b !== 0) {
+            [$a, $b] = [$b, $a % $b];
+        }
+
+        return abs($a);
+    }
+
+    public static function lcm(int $a, int $b): int
+    {
+        return intdiv(abs($a), self::gcd($a, $b)) * abs($b);
+    }
 }
