@@ -134,26 +134,27 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 </details>
 
 <details>
-<summary><strong>2024</strong> (16 days)</summary>
+<summary><strong>2024</strong> (17 days)</summary>
 
-| Day | Class                                               | Parts |
-|----:|-----------------------------------------------------|-------|
-|   1 | `Gklvns\AdventOfCode\Year2024\HistorianHysteria`    | 1, 2  |
-|   2 | `Gklvns\AdventOfCode\Year2024\RedNosedReports`      | 1, 2  |
-|   3 | `Gklvns\AdventOfCode\Year2024\MullItOver`           | 1, 2  |
-|   4 | `Gklvns\AdventOfCode\Year2024\CeresSearch`          | 1, 2  |
-|   5 | `Gklvns\AdventOfCode\Year2024\PrintQueue`           | 1, 2  |
-|   6 | `Gklvns\AdventOfCode\Year2024\GuardGallivant`       | 1, 2  |
-|   7 | `Gklvns\AdventOfCode\Year2024\BridgeRepair`         | 1, 2  |
-|   8 | `Gklvns\AdventOfCode\Year2024\ResonantCollinearity` | 1, 2  |
-|   9 | `Gklvns\AdventOfCode\Year2024\DiskFragmenter`       | 1, 2  |
-|  10 | `Gklvns\AdventOfCode\Year2024\HoofIt`               | 1, 2  |
-|  11 | `Gklvns\AdventOfCode\Year2024\PlutonianPebbles`     | 1, 2  |
-|  12 | `Gklvns\AdventOfCode\Year2024\GardenGroups`         | 1, 2  |
-|  13 | `Gklvns\AdventOfCode\Year2024\ClawContraption`      | 1, 2  |
-|  14 | `Gklvns\AdventOfCode\Year2024\RestroomRedoubt`      | 1, 2  |
-|  15 | `Gklvns\AdventOfCode\Year2024\WarehouseWoes`        | 1, 2  |
-|  16 | `Gklvns\AdventOfCode\Year2024\ReindeerMaze`         | 1, 2  |
+| Day | Class                                                | Parts |
+|----:|------------------------------------------------------|-------|
+|   1 | `Gklvns\AdventOfCode\Year2024\HistorianHysteria`     | 1, 2  |
+|   2 | `Gklvns\AdventOfCode\Year2024\RedNosedReports`       | 1, 2  |
+|   3 | `Gklvns\AdventOfCode\Year2024\MullItOver`            | 1, 2  |
+|   4 | `Gklvns\AdventOfCode\Year2024\CeresSearch`           | 1, 2  |
+|   5 | `Gklvns\AdventOfCode\Year2024\PrintQueue`            | 1, 2  |
+|   6 | `Gklvns\AdventOfCode\Year2024\GuardGallivant`        | 1, 2  |
+|   7 | `Gklvns\AdventOfCode\Year2024\BridgeRepair`          | 1, 2  |
+|   8 | `Gklvns\AdventOfCode\Year2024\ResonantCollinearity`  | 1, 2  |
+|   9 | `Gklvns\AdventOfCode\Year2024\DiskFragmenter`        | 1, 2  |
+|  10 | `Gklvns\AdventOfCode\Year2024\HoofIt`                | 1, 2  |
+|  11 | `Gklvns\AdventOfCode\Year2024\PlutonianPebbles`      | 1, 2  |
+|  12 | `Gklvns\AdventOfCode\Year2024\GardenGroups`          | 1, 2  |
+|  13 | `Gklvns\AdventOfCode\Year2024\ClawContraption`       | 1, 2  |
+|  14 | `Gklvns\AdventOfCode\Year2024\RestroomRedoubt`       | 1, 2  |
+|  15 | `Gklvns\AdventOfCode\Year2024\WarehouseWoes`         | 1, 2  |
+|  16 | `Gklvns\AdventOfCode\Year2024\ReindeerMaze`          | 1, 2  |
+|  17 | `Gklvns\AdventOfCode\Year2024\ChronospatialComputer` | 1, 2  |
 
 </details>
 
