@@ -233,16 +233,17 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 </details>
 
 <details>
-<summary><strong>2021</strong> (6 days)</summary>
+<summary><strong>2021</strong> (7 days)</summary>
 
-| Day | Class                                              | Parts |
-|----:|----------------------------------------------------|-------|
-|   1 | `Gklvns\AdventOfCode\Year2021\SonarSweep`          | 1, 2  |
-|   2 | `Gklvns\AdventOfCode\Year2021\Dive`                | 1, 2  |
-|   3 | `Gklvns\AdventOfCode\Year2021\BinaryDiagnostic`    | 1, 2  |
-|   4 | `Gklvns\AdventOfCode\Year2021\GiantSquid`          | 1, 2  |
-|   5 | `Gklvns\AdventOfCode\Year2021\HydrothermalVenture` | 1, 2  |
-|   6 | `Gklvns\AdventOfCode\Year2021\Lanternfish`         | 1, 2  |
+| Day | Class                                               | Parts |
+|----:|-----------------------------------------------------|-------|
+|   1 | `Gklvns\AdventOfCode\Year2021\SonarSweep`           | 1, 2  |
+|   2 | `Gklvns\AdventOfCode\Year2021\Dive`                 | 1, 2  |
+|   3 | `Gklvns\AdventOfCode\Year2021\BinaryDiagnostic`     | 1, 2  |
+|   4 | `Gklvns\AdventOfCode\Year2021\GiantSquid`           | 1, 2  |
+|   5 | `Gklvns\AdventOfCode\Year2021\HydrothermalVenture`  | 1, 2  |
+|   6 | `Gklvns\AdventOfCode\Year2021\Lanternfish`          | 1, 2  |
+|   7 | `Gklvns\AdventOfCode\Year2021\TheTreacheryOfWhales` | 1, 2  |
 
 </details>
 
