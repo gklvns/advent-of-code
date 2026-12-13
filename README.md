@@ -233,7 +233,7 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 </details>
 
 <details>
-<summary><strong>2021</strong> (18 days)</summary>
+<summary><strong>2021</strong> (19 days)</summary>
 
 | Day | Class                                                 | Parts |
 |----:|-------------------------------------------------------|-------|
@@ -255,6 +255,7 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 |  16 | `Gklvns\AdventOfCode\Year2021\PacketDecoder`          | 1, 2  |
 |  17 | `Gklvns\AdventOfCode\Year2021\TrickShot`              | 1, 2  |
 |  18 | `Gklvns\AdventOfCode\Year2021\Snailfish`              | 1, 2  |
+|  19 | `Gklvns\AdventOfCode\Year2021\BeaconScanner`          | 1, 2  |
 
 </details>
 
