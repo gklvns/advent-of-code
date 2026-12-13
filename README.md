@@ -232,6 +232,15 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 
 </details>
 
+<details>
+<summary><strong>2021</strong> (1 day)</summary>
+
+| Day | Class                                     | Parts |
+|----:|-------------------------------------------|-------|
+|   1 | `Gklvns\AdventOfCode\Year2021\SonarSweep` | 1, 2  |
+
+</details>
+
 ## Project layout
 
 ```
