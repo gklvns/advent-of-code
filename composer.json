@@ -11,6 +11,7 @@
         }
     ],
     "require": {
+        "ext-bcmath": "*",
         "php": "^8.5",
         "symfony/console": "^8.2"
     },
