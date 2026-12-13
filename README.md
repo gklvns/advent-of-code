@@ -167,7 +167,7 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 </details>
 
 <details>
-<summary><strong>2023</strong> (11 days)</summary>
+<summary><strong>2023</strong> (12 days)</summary>
 
 | Day | Class                                                    | Parts |
 |----:|----------------------------------------------------------|-------|
@@ -182,6 +182,7 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 |   9 | `Gklvns\AdventOfCode\Year2023\MirageMaintenance`         | 1, 2  |
 |  10 | `Gklvns\AdventOfCode\Year2023\PipeMaze`                  | 1, 2  |
 |  11 | `Gklvns\AdventOfCode\Year2023\CosmicExpansion`           | 1, 2  |
+|  12 | `Gklvns\AdventOfCode\Year2023\HotSprings`                | 1, 2  |
 
 </details>
 
