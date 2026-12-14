@@ -284,7 +284,7 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 </details>
 
 <details>
-<summary><strong>2020</strong> (7 days)</summary>
+<summary><strong>2020</strong> (8 days)</summary>
 
 | Day | Class                                             | Parts |
 |----:|---------------------------------------------------|-------|
@@ -295,6 +295,7 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 |   5 | `Gklvns\AdventOfCode\Year2020\BinaryBoarding`     | 1, 2  |
 |   6 | `Gklvns\AdventOfCode\Year2020\CustomCustoms`      | 1, 2  |
 |   7 | `Gklvns\AdventOfCode\Year2020\HandyHaversacks`    | 1, 2  |
+|   8 | `Gklvns\AdventOfCode\Year2020\HandheldHalting`    | 1, 2  |
 
 </details>
 
