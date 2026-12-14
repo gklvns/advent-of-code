@@ -284,24 +284,25 @@ The class name is the title of the puzzle. Namespaces follow the folder: `Gklvns
 </details>
 
 <details>
-<summary><strong>2020</strong> (14 days)</summary>
+<summary><strong>2020</strong> (15 days)</summary>
 
-| Day | Class                                             | Parts |
-|----:|---------------------------------------------------|-------|
-|   1 | `Gklvns\AdventOfCode\Year2020\ReportRepair`       | 1, 2  |
-|   2 | `Gklvns\AdventOfCode\Year2020\PasswordPhilosophy` | 1, 2  |
-|   3 | `Gklvns\AdventOfCode\Year2020\TobogganTrajectory` | 1, 2  |
-|   4 | `Gklvns\AdventOfCode\Year2020\PassportProcessing` | 1, 2  |
-|   5 | `Gklvns\AdventOfCode\Year2020\BinaryBoarding`     | 1, 2  |
-|   6 | `Gklvns\AdventOfCode\Year2020\CustomCustoms`      | 1, 2  |
-|   7 | `Gklvns\AdventOfCode\Year2020\HandyHaversacks`    | 1, 2  |
-|   8 | `Gklvns\AdventOfCode\Year2020\HandheldHalting`    | 1, 2  |
-|   9 | `Gklvns\AdventOfCode\Year2020\EncodingError`      | 1, 2  |
-|  10 | `Gklvns\AdventOfCode\Year2020\AdapterArray`       | 1, 2  |
-|  11 | `Gklvns\AdventOfCode\Year2020\SeatingSystem`      | 1, 2  |
-|  12 | `Gklvns\AdventOfCode\Year2020\RainRisk`           | 1, 2  |
-|  13 | `Gklvns\AdventOfCode\Year2020\ShuttleSearch`      | 1, 2  |
-|  14 | `Gklvns\AdventOfCode\Year2020\DockingData`        | 1, 2  |
+| Day | Class                                                 | Parts |
+|----:|-------------------------------------------------------|-------|
+|   1 | `Gklvns\AdventOfCode\Year2020\ReportRepair`           | 1, 2  |
+|   2 | `Gklvns\AdventOfCode\Year2020\PasswordPhilosophy`     | 1, 2  |
+|   3 | `Gklvns\AdventOfCode\Year2020\TobogganTrajectory`     | 1, 2  |
+|   4 | `Gklvns\AdventOfCode\Year2020\PassportProcessing`     | 1, 2  |
+|   5 | `Gklvns\AdventOfCode\Year2020\BinaryBoarding`         | 1, 2  |
+|   6 | `Gklvns\AdventOfCode\Year2020\CustomCustoms`          | 1, 2  |
+|   7 | `Gklvns\AdventOfCode\Year2020\HandyHaversacks`        | 1, 2  |
+|   8 | `Gklvns\AdventOfCode\Year2020\HandheldHalting`        | 1, 2  |
+|   9 | `Gklvns\AdventOfCode\Year2020\EncodingError`          | 1, 2  |
+|  10 | `Gklvns\AdventOfCode\Year2020\AdapterArray`           | 1, 2  |
+|  11 | `Gklvns\AdventOfCode\Year2020\SeatingSystem`          | 1, 2  |
+|  12 | `Gklvns\AdventOfCode\Year2020\RainRisk`               | 1, 2  |
+|  13 | `Gklvns\AdventOfCode\Year2020\ShuttleSearch`          | 1, 2  |
+|  14 | `Gklvns\AdventOfCode\Year2020\DockingData`            | 1, 2  |
+|  15 | `Gklvns\AdventOfCode\Year2020\RambunctiousRecitation` | 1, 2  |
 
 </details>
 
